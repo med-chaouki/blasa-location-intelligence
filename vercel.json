@@ -1,0 +1,7 @@
+{
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm build",
+  "devCommand": "pnpm --filter @blasa/web dev --port $PORT",
+  "outputDirectory": "apps/web/dist",
+  "framework": null
+}

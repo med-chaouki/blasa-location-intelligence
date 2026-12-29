@@ -1,0 +1,18 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { healthResponseSchema } from '@blasa/shared';
+
+export default function handler(req: IncomingMessage, res: ServerResponse) {
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  if (req.method !== 'GET') {
+    res.setHeader('Allow', 'GET');
+    res.statusCode = 405;
+    res.end(JSON.stringify({ error: 'Method not allowed' }));
+    return;
+  }
+  const response = healthResponseSchema.parse({
+    status: 'ok',
+    service: 'blasa-api',
+  });
+  res.statusCode = 200;
+  res.end(JSON.stringify(response));
+}
