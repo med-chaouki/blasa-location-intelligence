@@ -1,26 +1,57 @@
-"""Check source member availability for provisional administrative relations."""
+"""Check source member availability and write a versioned QA report."""
 
+import argparse
 import json
 from collections import Counter
+from pathlib import Path
 
 import osmium
 import shapely
 from pyproj import Transformer
 from shapely.geometry import shape
 
-from extract_candidates import MANIFEST, OUTPUT, ROOT
+from extract_candidates import MANIFEST, OUTPUT, ROOT, file_hash
+from boundary_validation import validate_boundary_geometry
+from output_safety import (create_run_dir, input_file_records, run_metadata,
+                           safe_write_text, write_run_manifest)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", default=str(OUTPUT))
+    parser.add_argument("--output-dir", help="New directory under data/processed.")
+    args = parser.parse_args(argv)
+    input_dir = Path(args.input_dir).resolve()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    relations, geometries = {}, {}
-    for line in (OUTPUT / "boundaries.geojsonl").open(encoding="utf-8"):
+    raw = ROOT / manifest["path"]
+    if file_hash(raw) != manifest["sha256"]:
+        raise SystemExit("Snapshot checksum does not match the manifest.")
+    boundary_path = input_dir / "boundaries.geojsonl"
+    input_files = input_file_records([boundary_path])
+    relations, geometries, geometry_validation = {}, {}, {}
+    for line in boundary_path.open(encoding="utf-8"):
         feature = json.loads(line)
         p = feature["properties"]
+        identity_ok = (
+            p.get("osm_type") in {"node", "way", "relation"}
+            and isinstance(p.get("osm_id"), int)
+            and p["osm_id"] > 0
+        )
+        provenance_ok = p.get("source_sha256") == manifest["sha256"]
+        if not identity_ok:
+            raise ValueError("Invalid OSM identity in boundaries layer")
+        if not provenance_ok:
+            raise ValueError("Boundary source checksum does not match the manifest")
+        geometry = shape(feature["geometry"]) if feature.get("geometry") else None
+        geometry_validation[f"{p.get('osm_type')}/{p.get('osm_id')}"] = {
+            **validate_boundary_geometry(geometry),
+            "source_identity_valid": identity_ok,
+            "source_checksum_matches_manifest": provenance_ok,
+        }
         if p["osm_type"] == "relation":
             relations[p["osm_id"]] = p
-            if feature["geometry"]:
-                geometries[p["osm_id"]] = shape(feature["geometry"])
+            if geometry is not None:
+                geometries[p["osm_id"]] = geometry
     wanted = {m["ref"] for p in relations.values() for m in p["members"]
               if m["type"] == "w" and m["role"] in {"", "outer", "inner"}}
     endpoints, way_nodes = {}, {}
@@ -57,8 +88,6 @@ def main():
             "missing_node_count": len({n for m in members for n in way_nodes.get(m["ref"], [])
                                        if n not in present_nodes}),
         }
-    (OUTPUT / "boundary-member-check.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     projection = Transformer.from_crs(4326, 32629, always_xy=True).transform
     selected = {}
     for ident, p in relations.items():
@@ -82,9 +111,35 @@ def main():
                       "city_area_km2": city_m.area / 1e6,
                       "prefecture_area_km2": pref_m.area / 1e6,
                       "symmetric_difference_km2": city_m.symmetric_difference(pref_m).area / 1e6}
-    (OUTPUT / "boundary-geometry-check.json").write_text(
-        json.dumps({"relations": selected, "comparison": comparison}, indent=2,
-                   ensure_ascii=False) + "\n", encoding="utf-8")
+    if (input_file_records([boundary_path]) != input_files
+            or file_hash(raw) != manifest["sha256"]):
+        raise SystemExit("Boundary layer or PBF input changed during inspection.")
+    metadata = run_metadata(
+        manifest["sha256"], Path(__file__).name,
+        parameters={
+            "input_dir": input_dir.relative_to(ROOT).as_posix(),
+            "boundary_layer": boundary_path.relative_to(ROOT).as_posix(),
+            "expected_crs": "EPSG:4326 GeoJSON interpretation",
+            "metric_crs": "EPSG:32629",
+            "registry_geometry_policy": "valid non-empty Polygon/MultiPolygon only",
+        },
+        input_files=input_files,
+    )
+    output_dir = create_run_dir(
+        ROOT / "data/processed", "boundary-inspection", manifest["sha256"], args.output_dir
+    )
+    write_run_manifest(output_dir, metadata)
+    safe_write_text(
+        output_dir / "boundary-member-check.json",
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+    )
+    safe_write_text(
+        output_dir / "boundary-geometry-check.json",
+        json.dumps({"relations": selected, "comparison": comparison,
+                    "registry_geometry_validation": geometry_validation}, indent=2,
+                   ensure_ascii=False) + "\n",
+    )
+    print("Boundary QA output directory:", output_dir.relative_to(ROOT))
     for ident in ("2523504", "4072985"):
         print(ident, json.dumps(report.get(ident), ensure_ascii=True))
 

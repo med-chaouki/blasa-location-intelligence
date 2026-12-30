@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 import osmium
+from output_safety import run_metadata
 
 ROOT = Path(__file__).resolve().parents[2]
 URL = "https://download.geofabrik.de/africa/morocco/morocco-latest.osm.pbf"
@@ -100,6 +101,8 @@ def main():
         "attribution": "© OpenStreetMap contributors",
         "license_url": "https://www.openstreetmap.org/copyright",
         "scope": "Morocco source snapshot; no official Casablanca boundary applied",
+        "pipeline_metadata": run_metadata(digest.hexdigest(), Path(__file__).name,
+                                           packages=("osmium",)),
     }
     with MANIFEST.open("x", encoding="utf-8") as output:
         json.dump(manifest, output, indent=2, ensure_ascii=False)

@@ -1,16 +1,21 @@
 """Read-only area cross-check for provisional Casablanca boundary candidates.
 
 Uses only the preserved Phase 2.1 extracted boundary layer and source manifest.
-The report is written under quality-review and never replaces source data.
+The report is written to a new processed run directory and never replaces source data.
 """
 
 import hashlib
 import json
+import argparse
 from pathlib import Path
 
 from pyproj import Transformer
 from shapely.geometry import shape
 from shapely import transform
+
+from boundary_validation import validate_boundary_geometry
+from output_safety import (create_run_dir, input_file_records, run_metadata,
+                           safe_write_text, write_run_manifest)
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs/data/source-manifest.json"
@@ -48,17 +53,34 @@ def read_features(path: Path) -> list[dict]:
 def area_km2(feature: dict) -> float:
     if not feature.get("geometry"):
         raise ValueError(f"Missing geometry for {feature.get('properties', {}).get('osm_id')}")
-    return transform(shape(feature["geometry"]), PROJECTED, interleaved=False).area / 1_000_000
+    geometry = shape(feature["geometry"])
+    validation = validate_boundary_geometry(geometry)
+    if not validation["registry_eligible"]:
+        raise ValueError(
+            f"Boundary geometry is not eligible for area validation: {validation['errors']}"
+        )
+    return transform(geometry, PROJECTED, interleaved=False).area / 1_000_000
 
 
-def main() -> None:
+def main(argv=None) -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", help="New directory under data/processed.")
+    args = parser.parse_args(argv)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     raw = ROOT / manifest["path"]
     actual_hash = sha256(raw)
     if actual_hash.lower() != manifest["sha256"].lower():
         raise ValueError("Raw PBF checksum does not match the Phase 2.1 manifest")
 
+    input_files = input_file_records([BOUNDARIES])
     features = read_features(BOUNDARIES)
+    for feature in features:
+        props = feature.get("properties", {})
+        if props.get("source_sha256") != manifest["sha256"]:
+            raise ValueError("Boundary layer provenance does not match the source manifest")
+        if (props.get("osm_type") not in {"node", "way", "relation"}
+                or not isinstance(props.get("osm_id"), int) or props["osm_id"] <= 0):
+            raise ValueError("Boundary layer contains an invalid OSM identity")
     by_id = {
         int(str(f["properties"]["osm_id"]).split("/")[-1]): f
         for f in features
@@ -114,9 +136,28 @@ def main() -> None:
             "HCP values are rounded and no authoritative vector geometry was obtained.",
         ],
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {OUTPUT.relative_to(ROOT)}")
+    if input_file_records([BOUNDARIES]) != input_files or sha256(raw) != actual_hash:
+        raise ValueError("Boundary layer or raw PBF changed during boundary validation")
+    output_dir = create_run_dir(
+        ROOT / "data/processed", "phase-2.3-boundary-validation",
+        manifest["sha256"], args.output_dir,
+    )
+    metadata = run_metadata(
+        manifest["sha256"], Path(__file__).name,
+        parameters={
+            "boundary_layer": BOUNDARIES.relative_to(ROOT).as_posix(),
+            "area_crs": "EPSG:32629",
+            "relation_ids": [4072985, 2523504, 4748610,
+                             *HCP_ARRONDISSEMENT_PREFECTURE_AREAS_KM2],
+            "comparison_type": "area cross-check only; no authority inference",
+        },
+        input_files=input_files,
+    )
+    report["pipeline_metadata"] = metadata
+    write_run_manifest(output_dir, metadata)
+    result_path = output_dir / "phase-2.3-boundary-validation.json"
+    safe_write_text(result_path, json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    print(f"Wrote {result_path.relative_to(ROOT)}")
     print(f"Verified PBF SHA-256: {actual_hash}")
     print(f"OSM commune vs HCP-summed area: {commune:.6f} vs {HCP_COMMUNE_AREA_KM2:.2f} km2")
     print(f"OSM prefecture vs HCP area: {prefecture:.6f} vs {HCP_PREFECTURE_AREA_KM2:.2f} km2")

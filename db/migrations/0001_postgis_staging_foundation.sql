@@ -141,6 +141,10 @@ BEGIN
     RAISE EXCEPTION 'linked OSM boundary feature must be Polygon or MultiPolygon'
       USING ERRCODE = '23514';
   END IF;
+  IF ST_SRID(source_geom) <> 4326 OR NOT ST_IsValid(source_geom) THEN
+    RAISE EXCEPTION 'linked OSM boundary feature must be valid EPSG:4326 geometry'
+      USING ERRCODE = '23514';
+  END IF;
   IF NOT ST_Equals(NEW.geom, ST_Multi(source_geom)) THEN
     RAISE EXCEPTION 'boundary registry geometry must equal ST_Multi(linked OSM geometry)'
       USING ERRCODE = '23514';
@@ -165,7 +169,13 @@ CREATE TABLE blasa_gis.boundary_candidate (
   effective_date date,
   reuse_terms_url text,
   validation_notes text NOT NULL DEFAULT '',
-  geom geometry(MultiPolygon, 4326) NOT NULL CHECK (NOT ST_IsEmpty(geom)),
+  geom geometry(MultiPolygon, 4326) NOT NULL
+    CHECK (
+      ST_SRID(geom) = 4326
+      AND ST_GeometryType(geom) = 'ST_MultiPolygon'
+      AND NOT ST_IsEmpty(geom)
+      AND ST_IsValid(geom)
+    ),
   created_at timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT boundary_candidate_source_key_uq
     UNIQUE (source_snapshot_id, source_feature_key),
@@ -189,7 +199,7 @@ COMMENT ON TABLE blasa_gis.boundary_candidate IS
 COMMENT ON COLUMN blasa_gis.boundary_candidate.source_feature_key IS
   'Stable key within source snapshot, such as relation/4072985; not an official administrative identifier.';
 COMMENT ON COLUMN blasa_gis.boundary_candidate.geom IS
-  'WGS 84 MultiPolygon. For linked OSM rows, must equal ST_Multi(osm_feature.geom); never overwrites source geometry.';
+  'Valid, non-empty WGS 84 MultiPolygon. For linked OSM rows, must equal ST_Multi(osm_feature.geom); never overwrites source geometry.';
 COMMENT ON COLUMN blasa_gis.boundary_candidate.authority_status IS
   'Initial migration permits only provisional or rejected; official verification requires a future reviewed migration.';
 

@@ -1,26 +1,30 @@
-"""Write Phase 2.2 findings from the review summary and record lists."""
+"""Write timestamped Phase 2.2 findings from a selected review run."""
 
+import argparse
 import csv
 import json
 from pathlib import Path
+from datetime import datetime, timezone
+import os
 
 from extract_candidates import ROOT
+from output_safety import safe_write_text
 
 REVIEW = ROOT / "data/processed/quality-review"
 DOCS = ROOT / "docs/data"
 
 
-def load():
-    return json.loads((REVIEW / "review-summary.json").read_text(encoding="utf-8"))
+def load(review_dir=REVIEW):
+    return json.loads((review_dir / "review-summary.json").read_text(encoding="utf-8"))
 
 
-def csv_rows(name):
-    return list(csv.DictReader((REVIEW / name).open(encoding="utf-8-sig")))
+def csv_rows(name, review_dir=REVIEW):
+    return list(csv.DictReader((review_dir / name).open(encoding="utf-8-sig")))
 
 
-def boundary_doc(s):
+def boundary_doc(s, review_dir=REVIEW):
     x = s["spatial"]
-    rows = csv_rows("boundary-membership.csv")
+    rows = csv_rows("boundary-membership.csv", review_dir)
     outside = {}
     full = {}
     for layer in s["spatial"]["layers"]:
@@ -76,9 +80,9 @@ Do not label either OSM polygon official or use the prefecture polygon as a sile
 """
 
 
-def cafe_doc(s):
+def cafe_doc(s, review_dir=REVIEW):
     c = s["cafe"]
-    rows = csv_rows("cafe-classification.csv")
+    rows = csv_rows("cafe-classification.csv", review_dir)
     pairs = [r for r in rows if r["near_cross_primitive_candidates"]]
     cats = c["cafe-review"]["categories"]
     details = []
@@ -122,10 +126,10 @@ Keep `amenity=cafe` as its own provisional source class. Keep the review categor
 """
 
 
-def transport_doc(s):
+def transport_doc(s, review_dir=REVIEW):
     t = s["transport"]
     cats = t["categories"]
-    pairs = csv_rows("transport-candidate-pairs.csv")
+    pairs = csv_rows("transport-candidate-pairs.csv", review_dir)
     typed = {}
     for row in pairs:
         key = " / ".join(sorted((row["a_category"], row["b_category"])))
@@ -174,11 +178,11 @@ The current 838 flags need entity-level review before deduplicated stop counts o
 """
 
 
-def spatial_doc(s):
+def spatial_doc(s, review_dir=REVIEW):
     x = s["spatial"]
     lines = []
     membership = x["layers"]
-    density = csv_rows("subdivision-density.csv")
+    density = csv_rows("subdivision-density.csv", review_dir)
     for layer, v in membership.items():
         m, a = v["membership"], v["missing_attributes"]
         lines.append(f"| {layer} | {m.get('inside',0)} | {m.get('outside',0)} | "
@@ -238,7 +242,9 @@ Cell concentrations show where this OSM snapshot has more tagged feature rows. T
 """
 
 
-def decision_doc(s):
+def decision_doc(s, review_dir=REVIEW):
+    review_reference = Path(os.path.relpath(review_dir, DOCS)).as_posix()
+    review_link = f"[`{review_reference}/`]({review_reference}/)"
     table = """| Layer | Decision | Evidence |
 | --- | --- | --- |
 | Cafés (`amenity=cafe`) | Ready for provisional storage | 694 distinct source objects with preserved original tags and IDs; 675 nodes, 19 polygons. 553 named, 38 hours-tagged, no lifecycle tags. Two candidate Cafe Samowa node/way records remain separate. This is a tagged source layer, not a verified open-business inventory. |
@@ -308,22 +314,37 @@ Six focused GIS tests passed. They cover the rectangular extent, café/review ta
 4. Decide a study-area rule after the boundary is confirmed. Keep source rows crossing the boundary identifiable and preserve original geometries.
 5. Record ODbL attribution and assess derivative database obligations before publishing data.
 
-The original files under `data/processed/casablanca-provisional/` remain the Phase 2.1 source layer outputs. Phase 2.2 review artifacts are separate under `data/processed/quality-review/`.
+The original files under `data/processed/casablanca-provisional/` remain the Phase 2.1 source layer outputs. The Phase 2.2 review artifacts used for this report are in {review_link}.
 """
 
 
-def main():
-    summary = load()
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--review-dir", default=str(REVIEW))
+    parser.add_argument("--overwrite", action="store_true",
+                        help="Replace the canonical Phase 2.2 report names explicitly.")
+    args = parser.parse_args(argv)
+    review_dir = Path(args.review_dir).resolve()
+    summary = load(review_dir)
     docs = {
-        "phase-2.2-boundary-assessment.md": boundary_doc(summary),
-        "phase-2.2-cafe-classification.md": cafe_doc(summary),
-        "phase-2.2-transport-review.md": transport_doc(summary),
-        "phase-2.2-spatial-coverage.md": spatial_doc(summary),
-        "phase-2.2-quality-decision.md": decision_doc(summary),
+        "phase-2.2-boundary-assessment.md": boundary_doc(summary, review_dir),
+        "phase-2.2-cafe-classification.md": cafe_doc(summary, review_dir),
+        "phase-2.2-transport-review.md": transport_doc(summary, review_dir),
+        "phase-2.2-spatial-coverage.md": spatial_doc(summary, review_dir),
+        "phase-2.2-quality-decision.md": decision_doc(summary, review_dir),
     }
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    relative_review = Path(os.path.relpath(review_dir, DOCS)).as_posix()
     for name, content in docs.items():
-        (DOCS / name).write_text(content, encoding="utf-8")
-        print(name)
+        if args.overwrite:
+            output = DOCS / name
+        else:
+            output = DOCS / f"{Path(name).stem}-{stamp}.md"
+        content = content.replace(
+            "../../data/processed/quality-review/", relative_review.rstrip("/") + "/"
+        )
+        safe_write_text(output, content, overwrite=args.overwrite)
+        print(output.relative_to(ROOT))
 
 
 if __name__ == "__main__":

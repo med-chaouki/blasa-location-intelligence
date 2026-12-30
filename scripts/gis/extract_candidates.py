@@ -4,6 +4,7 @@ Run from any directory with the dependencies in requirements.txt installed.
 Outputs are GeoJSONL in EPSG:4326. The envelope is not an administrative boundary.
 """
 
+import argparse
 import hashlib
 import json
 import math
@@ -14,6 +15,8 @@ import osmium
 from pyproj import Transformer
 from shapely import STRtree, box, from_wkb
 from shapely.geometry import Point, Polygon, mapping
+
+from output_safety import create_run_dir, run_metadata, safe_write_text, write_run_manifest
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = ROOT / "docs/data/source-manifest.json"
@@ -202,7 +205,13 @@ def flag_duplicates(records):
                     a["possible_duplicate"] = b["possible_duplicate"] = True
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output-dir",
+        help="New output directory under data/processed (must not already exist).",
+    )
+    args = parser.parse_args(argv)
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     raw = ROOT / manifest["path"]
     if file_hash(raw) != manifest["sha256"]:
@@ -226,9 +235,14 @@ def main():
             handler.area(obj)
     handler.finish_relations()
     flag_duplicates(handler.records)
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output_dir = create_run_dir(
+        ROOT / "data/processed", "osm-extract", manifest["sha256"], args.output_dir
+    )
+    metadata = run_metadata(manifest["sha256"], Path(__file__).name)
+    write_run_manifest(output_dir, metadata)
     summary = {"scope": "provisional envelope, not an administrative boundary",
                "bbox_wgs84": BBOX, "crs": "EPSG:4326", "sha256": manifest["sha256"],
+               "pipeline_metadata": metadata,
                "extract_timestamp_utc": timestamp, "filtered_objects_seen": dict(handler.seen),
                "geometry_errors": dict(handler.errors), "layers": {}}
     for layer in LAYERS:
@@ -237,7 +251,7 @@ def main():
                  "missing_name": 0, "missing_opening_hours": 0, "with_lifecycle": 0,
                  "possible_duplicate_flags": 0, "invalid": 0, "empty_or_null": 0,
                  "out_of_range": 0, "grid_cells_0.05deg": Counter()}
-        with (OUTPUT / (layer + ".geojsonl")).open("w", encoding="utf-8") as output:
+        with (output_dir / (layer + ".geojsonl")).open("x", encoding="utf-8") as output:
             for r in rows:
                 geom, tags = r["geom"], r["tags"]
                 stats["geometry_types"][geom.geom_type if geom is not None else "null"] += 1
@@ -261,8 +275,11 @@ def main():
                            "properties": props}
                 output.write(json.dumps(feature, ensure_ascii=False, allow_nan=False) + "\n")
         summary["layers"][layer] = stats
-    (OUTPUT / "quality-summary.json").write_text(
-        json.dumps(summary, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    safe_write_text(
+        output_dir / "quality-summary.json",
+        json.dumps(summary, indent=2, ensure_ascii=False) + "\n",
+    )
+    print("Output directory:", output_dir.relative_to(ROOT))
     print(json.dumps({k: v["features"] for k, v in summary["layers"].items()}, indent=2))
     print("Extract timestamp:", timestamp)
     print("Geometry errors:", dict(handler.errors))

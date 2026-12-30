@@ -1,5 +1,6 @@
-"""Independently validate generated GeoJSONL and report attribute coverage."""
+"""Validate generated GeoJSONL and write a versioned validation report."""
 
+import argparse
 import json
 from collections import Counter
 from pathlib import Path
@@ -7,6 +8,8 @@ from pathlib import Path
 from shapely.geometry import shape
 
 from extract_candidates import ENVELOPE, LAYERS, MANIFEST, OUTPUT, ROOT, file_hash, valid_range
+from output_safety import (create_run_dir, input_file_records, run_metadata,
+                           safe_write_text, write_run_manifest)
 
 IMPORTANT = {
     "cafes": ("name", "opening_hours", "cuisine", "access"),
@@ -19,11 +22,20 @@ IMPORTANT = {
 }
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", default=str(OUTPUT))
+    parser.add_argument("--output-dir", help="New directory under data/processed.")
+    args = parser.parse_args(argv)
+    input_dir = Path(args.input_dir).resolve()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if file_hash(ROOT / manifest["path"]) != manifest["sha256"]:
         raise SystemExit("Snapshot checksum mismatch.")
-    summary = json.loads((OUTPUT / "quality-summary.json").read_text(encoding="utf-8"))
+    input_paths = [input_dir / "quality-summary.json"] + [
+        input_dir / f"{layer}.geojsonl" for layer in LAYERS
+    ]
+    input_files = input_file_records(input_paths)
+    summary = json.loads(input_paths[0].read_text(encoding="utf-8"))
     report = {"sha256_verified": True, "layers": {}}
     for layer in LAYERS:
         counts = Counter({"features": 0, "invalid": 0, "empty_or_null": 0,
@@ -31,7 +43,7 @@ def main():
         geometry, categories = Counter(), Counter()
         missing = Counter()
         ids = set()
-        for line in (OUTPUT / (layer + ".geojsonl")).open(encoding="utf-8"):
+        for line in (input_dir / (layer + ".geojsonl")).open(encoding="utf-8"):
             feature = json.loads(line)
             p = feature["properties"]
             if p["source_sha256"] != manifest["sha256"]:
@@ -62,8 +74,28 @@ def main():
             **counts, "distinct_osm_objects": len(ids), "geometry_types": dict(geometry),
             "categories": dict(categories), "missing_attribute": dict(missing),
         }
-    (OUTPUT / "validation-summary.json").write_text(
-        json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if input_file_records(input_paths) != input_files:
+        raise SystemExit("An input file changed during validation.")
+    output_dir = create_run_dir(
+        ROOT / "data/processed", "gis-validation", manifest["sha256"], args.output_dir
+    )
+    metadata = run_metadata(
+        manifest["sha256"], Path(__file__).name,
+        parameters={
+            "input_dir": input_dir.relative_to(ROOT).as_posix(),
+            "layers": list(LAYERS),
+            "envelope_wgs84": list(ENVELOPE.bounds),
+            "validation": "row identity, source hash, feature/category/geometry counts, ranges",
+        },
+        input_files=input_files,
+    )
+    report["pipeline_metadata"] = metadata
+    write_run_manifest(output_dir, metadata)
+    safe_write_text(
+        output_dir / "validation-summary.json",
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+    )
+    print("Validation output directory:", output_dir.relative_to(ROOT))
     print(json.dumps({k: v["features"] for k, v in report["layers"].items()}, indent=2))
     print("Snapshot checksum, feature counts, categories and geometry types verified.")
 

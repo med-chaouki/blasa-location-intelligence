@@ -1,13 +1,30 @@
-"""Render the Phase 2.1 quality report from validated local outputs."""
+"""Render a timestamped Phase 2.1 report from validated local outputs."""
 
+import argparse
 import json
+from datetime import datetime, timezone
+from pathlib import Path
 
 from extract_candidates import OUTPUT, ROOT
+from output_safety import safe_write_text, validate_repo_path
 
 
-def main():
-    quality = json.loads((OUTPUT / "quality-summary.json").read_text(encoding="utf-8"))
-    validation = json.loads((OUTPUT / "validation-summary.json").read_text(encoding="utf-8"))
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--quality-dir", default=str(OUTPUT))
+    parser.add_argument("--validation-summary", default=str(OUTPUT / "validation-summary.json"))
+    parser.add_argument("--output", help="Explicit report path; existing files need --overwrite.")
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args(argv)
+    proposed_output = (Path(args.output) if args.output else
+                       ROOT / "docs/data" / (
+                           "phase-2.1-quality-report-" +
+                           datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") + ".md"
+                       ))
+    output = validate_repo_path(proposed_output)
+    quality_dir = Path(args.quality_dir).resolve()
+    quality = json.loads((quality_dir / "quality-summary.json").read_text(encoding="utf-8"))
+    validation = json.loads(Path(args.validation_summary).resolve().read_text(encoding="utf-8"))
     if not validation["sha256_verified"]:
         raise SystemExit("Run validation first.")
     lines = [
@@ -19,8 +36,10 @@ def main():
         "can contribute to multiple categories. Absence of a feature does not establish absence "
         "on the ground.", "",
         f"Snapshot replication time: {quality['extract_timestamp_utc']}. "
-        f"SHA-256: `{quality['sha256']}`. The independent validator re-read the layers and "
+        f"SHA-256: `{quality['sha256']}`. A separate validation pass re-read the layers and "
         "confirmed checksum, row counts, category counts and geometry types.", "",
+        "Validation run metadata (script version/revision and dependency versions): "
+        f"`{json.dumps(validation.get('pipeline_metadata', {}), sort_keys=True)}`.", "",
         "## Counts and checks", "",
         "| Layer | Rows | Distinct OSM objects | Geometry types | Missing name | Hours present | Lifecycle tags | Duplicate flags | Invalid | Null/empty | Out of range |",
         "| --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -75,9 +94,8 @@ def main():
         "Unassembled local relations retain their tags and members with null geometry. "
         "See the boundary member check and acquisition report for the authority limitation.", "",
     ]
-    (ROOT / "docs/data/phase-2.1-quality-report.md").write_text(
-        "\n".join(lines), encoding="utf-8")
-    print("Quality report written.")
+    safe_write_text(output, "\n".join(lines), overwrite=args.overwrite)
+    print("Quality report written:", output.relative_to(ROOT))
 
 
 if __name__ == "__main__":

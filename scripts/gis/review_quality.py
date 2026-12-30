@@ -1,5 +1,6 @@
-"""Read-only Phase 2.2 review of pinned Phase 2.1 outputs."""
+"""Review pinned Phase 2.1 outputs into a new versioned QA directory."""
 
+import argparse
 import csv
 import json
 import math
@@ -17,6 +18,7 @@ from shapely.strtree import STRtree
 from extract_candidates import (BBOX, ENVELOPE, LAYERS, MANIFEST, OUTPUT, ROOT,
                                 file_hash, has_lifecycle, valid_range)
 from validate_layers import IMPORTANT
+from output_safety import create_run_dir, run_metadata, safe_write_text, write_run_manifest
 
 REVIEW = ROOT / "data/processed/quality-review"
 PROJECT = Transformer.from_crs(4326, 32629, always_xy=True).transform
@@ -74,18 +76,18 @@ def transport_pair_reason(a, b, distance):
     return ""
 
 
-def write_csv(name, fields, rows):
-    with (REVIEW / name).open("w", encoding="utf-8-sig", newline="") as stream:
+def write_csv(review_dir, name, fields, rows):
+    with (review_dir / name).open("x", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
         writer.writerows(rows)
 
 
-def load():
+def load(input_dir=OUTPUT):
     result = {}
     for layer in LAYERS:
         rows = []
-        for line in (OUTPUT / f"{layer}.geojsonl").open(encoding="utf-8"):
+        for line in (input_dir / f"{layer}.geojsonl").open(encoding="utf-8"):
             f = json.loads(line)
             g = shape(f["geometry"]) if f["geometry"] else None
             if g is not None and (not valid_range(g) or not g.is_valid):
@@ -113,7 +115,7 @@ def boundary_candidates(data):
     return city, pref, mechouar, subs
 
 
-def spatial(data, city, pref, mechouar, subs):
+def spatial(data, city, pref, mechouar, subs, review_dir):
     summary, membership, density = {}, [], Counter()
     grid = defaultdict(Counter)
     size = 2000
@@ -182,10 +184,10 @@ def spatial(data, city, pref, mechouar, subs):
                             "road_line_km": round(road_lengths[code], 4) if layer == "roads" else "",
                             "road_line_km_per_km2": round(road_lengths[code] / (geom.area / 1e6), 4)
                             if layer == "roads" and geom.area else ""})
-    write_csv("boundary-membership.csv", ["layer", "osm_ref", "city_geometry",
+    write_csv(review_dir, "boundary-membership.csv", ["layer", "osm_ref", "city_geometry",
               "representative_in_city", "subdivision_code"], membership)
-    write_csv("spatial-grid.csv", list(gridrows[0]), gridrows)
-    write_csv("subdivision-density.csv", list(subrows[0]), subrows)
+    write_csv(review_dir, "spatial-grid.csv", list(gridrows[0]), gridrows)
+    write_csv(review_dir, "subdivision-density.csv", list(subrows[0]), subrows)
     union = unary_union(subgeoms)
     return {"layers": summary, "grid_cells": len(cells),
             "grid_zero_cells": {layer: sum(grid[c][layer] == 0 for c in cells) for layer in data},
@@ -201,7 +203,7 @@ def spatial(data, city, pref, mechouar, subs):
             "city_outside_envelope_km2": city.difference(project(ENVELOPE)).area / 1e6}
 
 
-def cafe_review(data):
+def cafe_review(data, review_dir):
     cafes, review = data["cafes"], data["cafe-review"]
     grouped = defaultdict(list)
     for layer, rows in (("cafes", cafes), ("cafe-review", review)):
@@ -251,11 +253,11 @@ def cafe_review(data):
                          "tags": json.dumps(t, ensure_ascii=False, sort_keys=True)})
     stats["overlap_objects"] = len({key(r["p"]) for r in cafes} & {key(r["p"]) for r in review})
     stats["cross_primitive_candidate_pairs"] = pair_count
-    write_csv("cafe-classification.csv", list(rows[0]), rows)
+    write_csv(review_dir, "cafe-classification.csv", list(rows[0]), rows)
     return stats
 
 
-def transport_review(data):
+def transport_review(data, review_dir):
     rows = data["transport"]
     valid = [r for r in rows if r["m"] is not None]
     # Match Phase 2.1 exactly by projecting the WGS 84 representative point.
@@ -307,8 +309,8 @@ def transport_review(data):
                         "original_flag": p["possible_duplicate"],
                         "members": json.dumps(p["members"], ensure_ascii=False),
                         "tags": json.dumps(t, ensure_ascii=False, sort_keys=True)})
-    write_csv("transport-features.csv", list(details[0]), details)
-    write_csv("transport-candidate-pairs.csv", list(pairs[0]) if pairs else ["a", "b"], pairs)
+    write_csv(review_dir, "transport-features.csv", list(details[0]), details)
+    write_csv(review_dir, "transport-candidate-pairs.csv", list(pairs[0]) if pairs else ["a", "b"], pairs)
     return {"rows": len(rows), "flagged": len(flagged), "recreated_pair_endpoints": len(seen),
             "flagged_without_pair": len(flagged - seen), "pair_endpoints_unflagged": len(seen - flagged),
             "pairs": len(pairs), "pair_reasons": dict(Counter(p["reason"] for p in pairs)),
@@ -320,24 +322,39 @@ def transport_review(data):
             "relation_ids": [r["p"]["osm_id"] for r in rows if r["p"]["osm_type"] == "relation"]}
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input-dir", default=str(OUTPUT))
+    parser.add_argument("--output-dir", help="New directory under data/processed.")
+    args = parser.parse_args(argv)
+    input_dir = Path(args.input_dir).resolve()
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     raw = ROOT / manifest["path"]
     if file_hash(raw) != manifest["sha256"]:
         raise SystemExit("Raw checksum mismatch.")
-    fingerprints = {layer: file_hash(OUTPUT / f"{layer}.geojsonl") for layer in LAYERS}
-    REVIEW.mkdir(parents=True, exist_ok=True)
-    data = load()
+    fingerprints = {layer: file_hash(input_dir / f"{layer}.geojsonl") for layer in LAYERS}
+    review_dir = create_run_dir(
+        ROOT / "data/processed", "gis-review", manifest["sha256"], args.output_dir
+    )
+    metadata = run_metadata(manifest["sha256"], Path(__file__).name)
+    write_run_manifest(review_dir, metadata)
+    data = load(input_dir)
     city, pref, mechouar, subs = boundary_candidates(data)
     result = {"raw_sha256": manifest["sha256"], "input_sha256": fingerprints,
+              "pipeline_metadata": metadata,
               "crs": "EPSG:32629 metric; EPSG:4326 source", "bbox_wgs84": BBOX,
-              "spatial": spatial(data, city, pref, mechouar, subs), "cafe": cafe_review(data),
-              "transport": transport_review(data)}
+              "spatial": spatial(data, city, pref, mechouar, subs, review_dir),
+              "cafe": cafe_review(data, review_dir),
+              "transport": transport_review(data, review_dir)}
     if file_hash(raw) != manifest["sha256"] or any(
-            file_hash(OUTPUT / f"{layer}.geojsonl") != digest for layer, digest in fingerprints.items()):
+            file_hash(input_dir / f"{layer}.geojsonl") != digest
+            for layer, digest in fingerprints.items()):
         raise SystemExit("An input changed during review.")
-    (REVIEW / "review-summary.json").write_text(
-        json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    safe_write_text(
+        review_dir / "review-summary.json",
+        json.dumps(result, indent=2, ensure_ascii=False) + "\n",
+    )
+    print("Review output directory:", review_dir.relative_to(ROOT))
     print("Review complete. Inputs unchanged.")
     print(json.dumps({"cafe": result["cafe"], "transport": {
         k: v for k, v in result["transport"].items() if k != "pair_categories"},
