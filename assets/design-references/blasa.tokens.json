@@ -1,0 +1,427 @@
+{
+  "$description": "BLASA \u2014 Location Intelligence Platform. Semantic design tokens, v1.0. Dark values are canonical; light mode lives under $extensions['blasa.modes'].light. Import with Tokens Studio (DTCG) or map to a Figma variable collection named 'Theme' with Dark and Light modes.",
+  "$themes": [
+    {
+      "name": "Dark",
+      "selectors": [
+        ".theme-dark"
+      ]
+    },
+    {
+      "name": "Light",
+      "selectors": [
+        ".theme-light"
+      ]
+    }
+  ],
+  "color": {
+    "background-default": {
+      "$type": "color",
+      "$value": "#0B1220",
+      "$description": "App canvas, map letterbox, page ground",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#F6F8FB"
+        }
+      }
+    },
+    "surface-default": {
+      "$type": "color",
+      "$value": "#111C2D",
+      "$description": "Cards, panels, bars",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#FFFFFF"
+        }
+      }
+    },
+    "surface-elevated": {
+      "$type": "color",
+      "$value": "#1C2A3C",
+      "$description": "Popovers, drawers, hovered rows",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#EDF2F7"
+        }
+      }
+    },
+    "primary-default": {
+      "$type": "color",
+      "$value": "#46D6B0",
+      "$description": "Primary actions, score, active state",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#087F68"
+        }
+      }
+    },
+    "secondary-default": {
+      "$type": "color",
+      "$value": "#5B9BFF",
+      "$description": "Data series, links, map accents",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#316CCB"
+        }
+      }
+    },
+    "warning-default": {
+      "$type": "color",
+      "$value": "#F2B85C",
+      "$description": "Caveats, illustrative-data notices",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#A9680A"
+        }
+      }
+    },
+    "danger-default": {
+      "$type": "color",
+      "$value": "#E66D78",
+      "$description": "Destructive actions, errors",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#C43F50"
+        }
+      }
+    },
+    "text-primary": {
+      "$type": "color",
+      "$value": "#E7EEF8",
+      "$description": "Headings, metrics, body",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#172437"
+        }
+      }
+    },
+    "text-muted": {
+      "$type": "color",
+      "$value": "#A8B7C9",
+      "$description": "Labels, captions, secondary body",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#5A6879"
+        }
+      }
+    },
+    "border-default": {
+      "$type": "color",
+      "$value": "#26364A",
+      "$description": "Hairlines, dividers, card outlines",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#DCE4ED"
+        }
+      }
+    },
+    "primary-on": {
+      "$type": "color",
+      "$value": "#06231B",
+      "$description": "Text and icons on primary fills",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#FFFFFF"
+        }
+      }
+    },
+    "primary-soft": {
+      "$type": "color",
+      "$value": "rgba(70,214,176,0.12)",
+      "$description": "Selected rows, chips, score halo",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "rgba(8,127,104,0.10)"
+        }
+      }
+    },
+    "secondary-soft": {
+      "$type": "color",
+      "$value": "rgba(91,155,255,0.14)",
+      "$description": "Secondary data fills",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "rgba(49,108,203,0.10)"
+        }
+      }
+    },
+    "warning-soft": {
+      "$type": "color",
+      "$value": "rgba(242,184,92,0.14)",
+      "$description": "Illustrative-data banner",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "rgba(169,104,10,0.10)"
+        }
+      }
+    },
+    "warning-strong": {
+      "$type": "color",
+      "$value": "#F2B85C",
+      "$description": "Warning text on light surfaces (4.5:1+)",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#8A5200"
+        }
+      }
+    },
+    "danger-soft": {
+      "$type": "color",
+      "$value": "rgba(230,109,120,0.14)",
+      "$description": "Error banners, destructive hover",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "rgba(196,63,80,0.10)"
+        }
+      }
+    },
+    "border-strong": {
+      "$type": "color",
+      "$value": "#3E5570",
+      "$description": "Interactive control boundaries (3:1)",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#9FB0C2"
+        }
+      }
+    },
+    "text-inverse": {
+      "$type": "color",
+      "$value": "#0B1220",
+      "$description": "Text on inverted fills",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#FFFFFF"
+        }
+      }
+    },
+    "focus-ring": {
+      "$type": "color",
+      "$value": "#46D6B0",
+      "$description": "2px focus ring, 2px offset",
+      "$extensions": {
+        "blasa.modes": {
+          "light": "#087F68"
+        }
+      }
+    }
+  },
+  "space": {
+    "0": {
+      "$type": "dimension",
+      "$value": "0px"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": "2px"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": "8px"
+    },
+    "12": {
+      "$type": "dimension",
+      "$value": "12px"
+    },
+    "16": {
+      "$type": "dimension",
+      "$value": "16px"
+    },
+    "20": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "24": {
+      "$type": "dimension",
+      "$value": "24px"
+    },
+    "32": {
+      "$type": "dimension",
+      "$value": "32px"
+    },
+    "40": {
+      "$type": "dimension",
+      "$value": "40px"
+    },
+    "48": {
+      "$type": "dimension",
+      "$value": "48px"
+    },
+    "64": {
+      "$type": "dimension",
+      "$value": "64px"
+    },
+    "80": {
+      "$type": "dimension",
+      "$value": "80px"
+    }
+  },
+  "radius": {
+    "xs": {
+      "$type": "dimension",
+      "$value": "4px"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": "6px"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": "10px"
+    },
+    "lg": {
+      "$type": "dimension",
+      "$value": "14px"
+    },
+    "xl": {
+      "$type": "dimension",
+      "$value": "20px"
+    },
+    "2xl": {
+      "$type": "dimension",
+      "$value": "28px"
+    },
+    "pill": {
+      "$type": "dimension",
+      "$value": "999px"
+    }
+  },
+  "typography": {
+    "display-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "44px",
+        "lineHeight": "52px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.03em"
+      },
+      "$description": "Landing hero"
+    },
+    "display-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "34px",
+        "lineHeight": "42px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.025em"
+      },
+      "$description": "Page titles"
+    },
+    "heading-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "24px",
+        "lineHeight": "32px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.02em"
+      },
+      "$description": "Panel and section headings"
+    },
+    "heading-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "18px",
+        "lineHeight": "26px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em"
+      },
+      "$description": "Card titles, screen titles"
+    },
+    "heading-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "15px",
+        "lineHeight": "22px",
+        "fontWeight": 600,
+        "letterSpacing": "0"
+      },
+      "$description": "Sub-sections, list headers"
+    },
+    "body-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "14px",
+        "lineHeight": "22px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "$description": "Default body"
+    },
+    "body-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "13px",
+        "lineHeight": "20px",
+        "fontWeight": 400,
+        "letterSpacing": "0"
+      },
+      "$description": "Dense tables, helper copy"
+    },
+    "label-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "12px",
+        "lineHeight": "16px",
+        "fontWeight": 500,
+        "letterSpacing": "0.06em"
+      },
+      "$description": "Uppercase field and section labels"
+    },
+    "metric-lg": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "40px",
+        "lineHeight": "44px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.03em"
+      },
+      "$description": "Opportunity score"
+    },
+    "metric-md": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "26px",
+        "lineHeight": "30px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.02em"
+      },
+      "$description": "Metric cards"
+    },
+    "metric-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "18px",
+        "lineHeight": "24px",
+        "fontWeight": 600,
+        "letterSpacing": "-0.01em"
+      },
+      "$description": "Inline metrics, table figures"
+    },
+    "mono-sm": {
+      "$type": "typography",
+      "$value": {
+        "fontFamily": "Inter",
+        "fontSize": "11px",
+        "lineHeight": "16px",
+        "fontWeight": 500,
+        "letterSpacing": "0.04em"
+      },
+      "$description": "Coordinates, frame names, token keys"
+    }
+  }
+}

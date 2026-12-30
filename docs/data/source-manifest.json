@@ -1,0 +1,16 @@
+{
+  "source": "Geofabrik Morocco OpenStreetMap extract",
+  "source_url": "https://download.geofabrik.de/africa/morocco/morocco-latest.osm.pbf",
+  "resolved_url": "https://download.geofabrik.de/africa/morocco/morocco-261228.osm.pbf",
+  "retrieved_at_utc": "2026-12-29T19:36:05.414537+00:00",
+  "http_last_modified": "Mon, 28 Dec 2026 23:36:19 GMT",
+  "http_etag": "\"ea14723-663ba24050c2d\"",
+  "extract_timestamp_utc": "2026-12-28T21:21:02Z",
+  "path": "data/raw/osm/morocco.osm.pbf",
+  "bytes": 245450531,
+  "sha256": "a95654f0084cc8f562d4a076e7731b2655d35f2fb5900322daa8c2cf42ed0be9",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "license_url": "https://www.openstreetmap.org/copyright",
+  "scope": "Morocco source snapshot; no official Casablanca boundary applied"
+}

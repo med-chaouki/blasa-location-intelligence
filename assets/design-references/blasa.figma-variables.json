@@ -1,0 +1,806 @@
+{
+  "name": "BLASA \u2014 Location Intelligence Platform",
+  "variableCollections": [
+    {
+      "id": "VariableCollectionId:theme",
+      "name": "Theme",
+      "modes": [
+        {
+          "modeId": "theme:dark",
+          "name": "Dark"
+        },
+        {
+          "modeId": "theme:light",
+          "name": "Light"
+        }
+      ],
+      "defaultModeId": "theme:dark"
+    }
+  ],
+  "variables": [
+    {
+      "id": "VariableID:color1",
+      "name": "color/background/default",
+      "description": "App canvas, map letterbox, page ground",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.0431,
+          "g": 0.0706,
+          "b": 0.1255,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.9647,
+          "g": 0.9725,
+          "b": 0.9843,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color2",
+      "name": "color/surface/default",
+      "description": "Cards, panels, bars",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.0667,
+          "g": 0.1098,
+          "b": 0.1765,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color3",
+      "name": "color/surface/elevated",
+      "description": "Popovers, drawers, hovered rows",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.1098,
+          "g": 0.1647,
+          "b": 0.2353,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.9294,
+          "g": 0.949,
+          "b": 0.9686,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color4",
+      "name": "color/primary/default",
+      "description": "Primary actions, score, active state",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.2745,
+          "g": 0.8392,
+          "b": 0.6902,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.0314,
+          "g": 0.498,
+          "b": 0.4078,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "ALL_FILLS",
+        "STROKE_COLOR",
+        "EFFECT_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:color5",
+      "name": "color/secondary/default",
+      "description": "Data series, links, map accents",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.3569,
+          "g": 0.6078,
+          "b": 1.0,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.1922,
+          "g": 0.4235,
+          "b": 0.7961,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "ALL_FILLS",
+        "STROKE_COLOR",
+        "EFFECT_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:color6",
+      "name": "color/warning/default",
+      "description": "Caveats, illustrative-data notices",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.949,
+          "g": 0.7216,
+          "b": 0.3608,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.6627,
+          "g": 0.4078,
+          "b": 0.0392,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "ALL_FILLS",
+        "STROKE_COLOR",
+        "EFFECT_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:color7",
+      "name": "color/danger/default",
+      "description": "Destructive actions, errors",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.902,
+          "g": 0.4275,
+          "b": 0.4706,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.7686,
+          "g": 0.2471,
+          "b": 0.3137,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "ALL_FILLS",
+        "STROKE_COLOR",
+        "EFFECT_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:color8",
+      "name": "color/text/primary",
+      "description": "Headings, metrics, body",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.9059,
+          "g": 0.9333,
+          "b": 0.9725,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.0902,
+          "g": 0.1412,
+          "b": 0.2157,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color9",
+      "name": "color/text/muted",
+      "description": "Labels, captions, secondary body",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.6588,
+          "g": 0.7176,
+          "b": 0.7882,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.3529,
+          "g": 0.4078,
+          "b": 0.4745,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color10",
+      "name": "color/border/default",
+      "description": "Hairlines, dividers, card outlines",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.149,
+          "g": 0.2118,
+          "b": 0.2902,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.8627,
+          "g": 0.8941,
+          "b": 0.9294,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "ALL_FILLS",
+        "STROKE_COLOR",
+        "EFFECT_COLOR"
+      ]
+    },
+    {
+      "id": "VariableID:color11",
+      "name": "color/primary/on",
+      "description": "Text and icons on primary fills",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.0235,
+          "g": 0.1373,
+          "b": 0.1059,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color12",
+      "name": "color/primary/soft",
+      "description": "Selected rows, chips, score halo",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.2745,
+          "g": 0.8392,
+          "b": 0.6902,
+          "a": 0.12
+        },
+        "theme:light": {
+          "r": 0.0314,
+          "g": 0.498,
+          "b": 0.4078,
+          "a": 0.1
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color13",
+      "name": "color/secondary/soft",
+      "description": "Secondary data fills",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.3569,
+          "g": 0.6078,
+          "b": 1.0,
+          "a": 0.14
+        },
+        "theme:light": {
+          "r": 0.1922,
+          "g": 0.4235,
+          "b": 0.7961,
+          "a": 0.1
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color14",
+      "name": "color/warning/soft",
+      "description": "Illustrative-data banner",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.949,
+          "g": 0.7216,
+          "b": 0.3608,
+          "a": 0.14
+        },
+        "theme:light": {
+          "r": 0.6627,
+          "g": 0.4078,
+          "b": 0.0392,
+          "a": 0.1
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color15",
+      "name": "color/warning/strong",
+      "description": "Warning text on light surfaces (4.5:1+)",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.949,
+          "g": 0.7216,
+          "b": 0.3608,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.5412,
+          "g": 0.3216,
+          "b": 0.0,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color16",
+      "name": "color/danger/soft",
+      "description": "Error banners, destructive hover",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.902,
+          "g": 0.4275,
+          "b": 0.4706,
+          "a": 0.14
+        },
+        "theme:light": {
+          "r": 0.7686,
+          "g": 0.2471,
+          "b": 0.3137,
+          "a": 0.1
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color17",
+      "name": "color/border/strong",
+      "description": "Interactive control boundaries (3:1)",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.2431,
+          "g": 0.3333,
+          "b": 0.4392,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.6235,
+          "g": 0.6902,
+          "b": 0.7608,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color18",
+      "name": "color/text/inverse",
+      "description": "Text on inverted fills",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.0431,
+          "g": 0.0706,
+          "b": 0.1255,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 1.0,
+          "g": 1.0,
+          "b": 1.0,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:color19",
+      "name": "color/focus/ring",
+      "description": "2px focus ring, 2px offset",
+      "resolvedType": "COLOR",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": {
+          "r": 0.2745,
+          "g": 0.8392,
+          "b": 0.6902,
+          "a": 1.0
+        },
+        "theme:light": {
+          "r": 0.0314,
+          "g": 0.498,
+          "b": 0.4078,
+          "a": 1.0
+        }
+      },
+      "scopes": [
+        "TEXT_FILL",
+        "SHAPE_FILL"
+      ]
+    },
+    {
+      "id": "VariableID:space0",
+      "name": "space/0",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 0,
+        "theme:light": 0
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space2",
+      "name": "space/2",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 2,
+        "theme:light": 2
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space4",
+      "name": "space/4",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 4,
+        "theme:light": 4
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space8",
+      "name": "space/8",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 8,
+        "theme:light": 8
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space12",
+      "name": "space/12",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 12,
+        "theme:light": 12
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space16",
+      "name": "space/16",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 16,
+        "theme:light": 16
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space20",
+      "name": "space/20",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 20,
+        "theme:light": 20
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space24",
+      "name": "space/24",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 24,
+        "theme:light": 24
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space32",
+      "name": "space/32",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 32,
+        "theme:light": 32
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space40",
+      "name": "space/40",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 40,
+        "theme:light": 40
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space48",
+      "name": "space/48",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 48,
+        "theme:light": 48
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space64",
+      "name": "space/64",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 64,
+        "theme:light": 64
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:space80",
+      "name": "space/80",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 80,
+        "theme:light": 80
+      },
+      "scopes": [
+        "GAP",
+        "WIDTH_HEIGHT",
+        "CORNER_RADIUS",
+        "STROKE_FLOAT"
+      ]
+    },
+    {
+      "id": "VariableID:radiusxs",
+      "name": "radius/xs",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 4,
+        "theme:light": 4
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radiussm",
+      "name": "radius/sm",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 6,
+        "theme:light": 6
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radiusmd",
+      "name": "radius/md",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 10,
+        "theme:light": 10
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radiuslg",
+      "name": "radius/lg",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 14,
+        "theme:light": 14
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radiusxl",
+      "name": "radius/xl",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 20,
+        "theme:light": 20
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radius2xl",
+      "name": "radius/2xl",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 28,
+        "theme:light": 28
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    },
+    {
+      "id": "VariableID:radiuspill",
+      "name": "radius/pill",
+      "resolvedType": "FLOAT",
+      "variableCollectionId": "VariableCollectionId:theme",
+      "valuesByMode": {
+        "theme:dark": 999,
+        "theme:light": 999
+      },
+      "scopes": [
+        "CORNER_RADIUS"
+      ]
+    }
+  ],
+  "meta": {
+    "note": "Shape mirrors Figma's Variables REST payload (POST /v1/files/:file_key/variables). Use the Figma plugin 'Import variables' or a small script against the API; valuesByMode keys map to the Theme collection modes.",
+    "version": "1.0.0",
+    "generated": "2026-12-29"
+  }
+}

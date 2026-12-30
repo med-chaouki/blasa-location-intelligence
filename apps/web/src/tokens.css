@@ -1,0 +1,46 @@
+/* Derived from the supplied BLASA semantic tokens v1.0. */
+:root,
+.theme-dark {
+  color-scheme: dark;
+  --background-default: #0b1220;
+  --surface-default: #111c2d;
+  --surface-elevated: #1c2a3c;
+  --primary-default: #46d6b0;
+  --secondary-default: #5b9bff;
+  --warning-default: #f2b85c;
+  --danger-default: #e66d78;
+  --text-primary: #e7eef8;
+  --text-muted: #a8b7c9;
+  --border-default: #26364a;
+  --primary-on: #06231b;
+  --primary-soft: rgba(70, 214, 176, 0.12);
+  --secondary-soft: rgba(91, 155, 255, 0.14);
+  --warning-soft: rgba(242, 184, 92, 0.14);
+  --warning-strong: #f2b85c;
+  --danger-soft: rgba(230, 109, 120, 0.14);
+  --border-strong: #3e5570;
+  --text-inverse: #0b1220;
+  --focus-ring: #46d6b0;
+}
+.theme-light {
+  color-scheme: light;
+  --background-default: #f6f8fb;
+  --surface-default: #ffffff;
+  --surface-elevated: #edf2f7;
+  --primary-default: #087f68;
+  --secondary-default: #316ccb;
+  --warning-default: #a9680a;
+  --danger-default: #c43f50;
+  --text-primary: #172437;
+  --text-muted: #5a6879;
+  --border-default: #dce4ed;
+  --primary-on: #ffffff;
+  --primary-soft: rgba(8, 127, 104, 0.1);
+  --secondary-soft: rgba(49, 108, 203, 0.1);
+  --warning-soft: rgba(169, 104, 10, 0.1);
+  --warning-strong: #8a5200;
+  --danger-soft: rgba(196, 63, 80, 0.1);
+  --border-strong: #9fb0c2;
+  --text-inverse: #ffffff;
+  --focus-ring: #087f68;
+}

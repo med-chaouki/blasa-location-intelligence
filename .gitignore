@@ -15,6 +15,8 @@ __pycache__/
 .pytest_cache/
 data/raw/*
 data/processed/*
+# Keep source snapshots and derived GIS layers outside Git.
+data/raw/osm/
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 

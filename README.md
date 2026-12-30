@@ -1,70 +1,50 @@
 # BLASA
 
-BLASA is a location intelligence platform for evaluating café locations in Casablanca, Morocco. It supports decisions through transparent spatial indicators and does not predict business success.
+BLASA is a location-intelligence decision-support application, initially focused on cafés in Casablanca, Morocco. It is designed to help users explore mapped locations, evaluate and compare candidate locations, and understand the methods and limits behind spatial indicators. It does not predict business success.
 
-## Architecture
+The current application includes Explore, Evaluate, Compare, Saved Analyses and Methodology/Data Sources screens, a MapLibre GL JS basemap, light and dark themes, and browser-local draft and preference storage. Candidate coordinates and radii are UI inputs; they are not completed spatial analysis. No fabricated café inventory or scores are presented as production results.
 
-The repository contains a React application in `apps/web`, Vercel functions in `api`, shared TypeScript schemas in `packages/shared`, and a server-only PostgreSQL connection module in `server`. Offline GIS preparation belongs in `scripts`. See [architecture](docs/architecture/ARCHITECTURE.md) and [data strategy](docs/gis-methodology/DATA_STRATEGY.md).
+## Architecture and project status
 
-The stack uses React, TypeScript, Vite, Tailwind CSS, a shadcn/ui-style component foundation, Zod, PostgreSQL via `pg`, and Vercel Functions. MapLibre GL JS and Recharts are deferred until needed. Python 3.12, GeoPandas and Shapely are intended for offline processing.
+See [Project Overview and Architecture](docs/architecture/PROJECT_OVERVIEW.md) for the full repository map, system diagram, data workflow, phase history and remaining gates. The concise [architecture index](docs/architecture/ARCHITECTURE.md) links to implementation details.
+
+The stack is React, TypeScript, Vite, Tailwind CSS, MapLibre GL JS, Vercel TypeScript Functions, shared Zod schemas, and PostgreSQL access through `pg`. Offline geospatial preparation uses Python and the dependencies in `scripts/gis/requirements.txt`.
+
+The Casablanca study boundary remains provisional. The acquired OSM snapshot and derived candidate layers are documented in `docs/data/`; OSM rows are not verified business totals. `db/migrations/0001_postgis_staging_foundation.sql` is a reviewed empty-schema migration definition. Do not infer from its presence that it has been applied or that OSM data has been ingested.
 
 ## Prerequisites
 
-Install Node.js 22.12 or newer and pnpm 10.18.3. Python 3.12 is needed only for offline GIS work. A Neon project is optional for the initial frontend and health check.
+- Node.js 22.x
+- pnpm 10.18.3
+- Python for offline GIS workflows
 
-## Install and develop
+## Install and run
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open the URL printed by Vite. The page is a foundation placeholder. To run the frontend and Vercel functions together, use `pnpm dev:vercel` and open the URL printed by Vercel. The Vercel CLI may request login or project linking depending on your local setup.
+To run the Vercel development server with its functions:
+
+```sh
+pnpm dev:vercel
+```
+
+The MapLibre basemap requires WebGL and internet access. Database credentials belong only in server-side environment configuration. Do not put them in source code, docs or `VITE_` variables.
+
+## Checks
 
 ```sh
 pnpm build
 pnpm typecheck
 pnpm lint
 pnpm format:check
+pnpm test
 ```
 
-## Health endpoint
+`GET /api/health` checks function runtime availability without PostgreSQL. `GET /api/database-health` checks PostgreSQL/PostGIS connectivity and can return unavailable when the configured server-side connection cannot be reached.
 
-`GET /api/health` returns HTTP 200 with `{"status":"ok","service":"blasa-api"}`. Other methods return 405. This checks the function runtime only and does not connect to the database.
+## GIS data
 
-## Environment variables
-
-Copy `.env.example` to `.env.local` for local use. Vite reads files under `apps/web` by default, so place the public `VITE_APP_NAME` value in `apps/web/.env.local` if overriding the default. Vercel development can load root environment files. Keep `DATABASE_URL` in the server environment. Variables prefixed with `VITE_` are included in client code and must contain public values only.
-
-## Neon and PostGIS
-
-The repository is linked locally to the Neon production branch. Run `neon deploy` to apply the checked-in `neon.ts` configuration and refresh the local environment file. The local Vercel launcher loads `.env` and `.env.local` when present. The pooled `DATABASE_URL` is used by the server-side connection pool.
-
-`GET /api/database-health` queries PostgreSQL's extension catalogs and returns 200 with the PostGIS availability and enabled flags when connected, or 503 when unavailable. The homepage displays the connection result. The regular `/api/health` endpoint remains independent of the database.
-
-Use the existing Neon project and database `neondb`. Copy its pooled PostgreSQL connection string into `DATABASE_URL` in the local `.env.local` file. The connection pool is initialized on demand by `server/database.ts`. The basic health endpoint does not require a database.
-
-In the Neon SQL editor, check availability:
-
-```sql
-SELECT name, default_version, installed_version
-FROM pg_available_extensions
-WHERE name = 'postgis';
-```
-
-If available and not installed, enable it in the target database using an account with the required privileges:
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-SELECT PostGIS_Version();
-```
-
-If no availability row is returned, check Neon’s supported extensions for the project’s PostgreSQL version. No schema or migration is created in Phase 0.
-
-## Deploy to Vercel
-
-Import the repository into Vercel as a project with the repository root as the root directory. The checked-in `vercel.json` installs with pnpm, builds the web application and serves `apps/web/dist`. Vercel discovers the functions under `api`. In Project Settings → Environment Variables, set `DATABASE_URL` to the pooled Neon connection string for the intended environment. Set `VITE_APP_NAME` if desired. Deploy on the Hobby plan if the project meets Vercel’s current plan terms. Confirm the homepage, `/api/health` and `/api/database-health` after deployment.
-
-## Current limitations
-
-There is no map, authentication, café dataset, spatial analysis or database schema yet. The health endpoint does not test database connectivity. Next, integrate the BLASA Figma design reference after it is provided, then define data sources and indicator methodology before implementing analysis.
+Raw source snapshots are stored separately from derived outputs. The acquisition report, source manifest, data dictionary, quality findings, boundary decision and PostGIS design are indexed under [`docs/data`](docs/data/phase-2-data-source-inventory.md). Do not treat the provisional map extent as an official commune boundary or OSM density as real-world demand.
