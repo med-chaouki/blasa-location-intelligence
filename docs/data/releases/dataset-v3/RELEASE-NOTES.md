@@ -1,6 +1,6 @@
 # BLASA spatial artifact release preparation — dataset-v3
 
-This directory contains the prepared files for the GitHub Release. The owner authorized publication and a draft release was created, but GitHub asset uploads failed before an HTTP response. **No assets have been uploaded and the release remains unpublished.**
+The versioned dataset release is published at [blasa-spatial-dataset-v3](https://github.com/med-chaouki/blasa-location-intelligence/releases/tag/blasa-spatial-dataset-v3). All eight expected assets are present. GitHub-reported SHA-256 digests match the prepared manifest, five FlatGeobuf artifacts, and attribution file.
 
 ## Proposed release
 

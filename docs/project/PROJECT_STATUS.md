@@ -2,11 +2,11 @@
 
 ## Current state
 
-- The local branch is `phase-2`. Commit `a1066cd` was reported by the owner as deployed to Production, but both public health routes returned Vercel `500 FUNCTION_INVOCATION_FAILED`.
-- The deployed public `/api/health` and `/api/database-health` both returned Vercel `500 FUNCTION_INVOCATION_FAILED`. These are runtime failures, not the expected JSON health responses. The deployment-specific URL is protected by Vercel Authentication. No underlying runtime stack/error line has been supplied, so the production cause is unconfirmed.
+- The local branch is `phase-2`; approved fixes were pushed to `main` as `81920d5` and the follow-up status update as `81ea286`.
+- Before the packaging fix, public `/api/health` and `/api/database-health` returned Vercel `500 FUNCTION_INVOCATION_FAILED`. After the pushes, public `/api/health` returned HTTP 200 with the expected payload. The exact Production deployment commit has not been independently checked in Vercel. `/api/database-health` has not been called after the fix, so DB connectivity remains unverified.
 - Local packaging remediation now builds `@blasa/shared` to `packages/shared/dist` and exports built JavaScript/declarations. Root scripts build shared first. `api/database-health.ts` now imports the actual `server/database.ts` source using the explicit `.ts` extension supported by the project compiler/bundler setup. This removes the identified local resolution mismatches; it does not yet prove Vercel runtime resolution or explain the deployed 500.
 - Local import smoke checks passed for built `@blasa/shared`, `/api/health`, and the database route/module import without invoking a database connection. A local Vercel function bundle/runtime has not yet been verified.
-- The owner selected and authorized Option A, immutable versioned GitHub Release assets. All local `dataset-v3` artifact hashes passed verification. GitHub draft release `blasa-spatial-dataset-v3` was created, but upload to the release asset endpoint failed before returning an HTTP response. The draft has zero assets and is unpublished. The five FGBs total 37,908,568 bytes.
+- The owner selected and authorized Option A, immutable versioned GitHub Release assets. Release [`blasa-spatial-dataset-v3`](https://github.com/med-chaouki/blasa-location-intelligence/releases/tag/blasa-spatial-dataset-v3) is published with eight assets. GitHub-reported SHA-256 digests match the local manifest, five FlatGeobuf artifacts, and attribution file. The five FGBs total 37,908,568 bytes.
 - The shared analysis request schema remains single-candidate v1; response retains data availability semantics and `score: null`. A same-version batch Compare contract is designed in the serving document; no API route has been added.
 - The five-layer FlatGeobuf prototype remains generated local data and is not served by the app. Release source is selected, but publication and endpoint work remain gated.
 - The intended Commune de Casablanca boundary remains provisional. Current place labels are approximate map centers, not official neighborhood polygons. OSM records are not a complete café register or demand measure.
@@ -27,8 +27,8 @@
 
 ## Ordered blockers and gates
 
-1. Verify the repaired function packaging in a local Vercel-compatible bundle/runtime and, after owner approval to push/deploy, check both routes in Production. The shared export and server import mismatches are fixed locally, but the production cause is not yet confirmed.
-2. Review the prepared GitHub Release v3 assets, checksum list, OSM attribution, and ODbL terms. Publish only after explicit owner approval; no endpoint until the exact immutable release assets are available and verified.
+1. Verify in Vercel that Production is serving the intended pushed commit and inspect `/api/database-health` plus sanitized logs if it fails. Public `/api/health` now returns the expected HTTP 200.
+2. Implement the pinned release loader and offline checksum/cache/failure tests against published dataset v3. Do not add the endpoint until loader behavior and function packaging/runtime limits are validated.
 3. Keep the boundary provisional unless authoritative reusable commune geometry and its effective date, authority, license, and identifiers are verified.
 4. After runtime and artifact publication gates pass, add the artifact loader and batch Compare schemas/routes using the existing single-candidate Zod v1 contract unchanged. Keep `score: null`, preserve data gaps, and do not turn unavailable sources into zero.
 5. Validate end-to-end behavior, accessibility, cold/warm/concurrent function behavior, and missing/corrupt artifacts. Database migration and ingestion remain separate explicit approvals.

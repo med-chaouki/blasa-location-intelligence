@@ -9,18 +9,17 @@ This roadmap distinguishes completed local work from production and data gates t
 - [x] **Phase 2.6 review work — Migration and preflight preparation:** the staging migration, lineage fixture, dedicated-role audit, and read-only validator have received static reviews. This does not mean the migration was executed or OSM data ingested.
 - [x] **Phase 3.1–3.2 — Local analysis engine and contract:** deterministic CLI, data-quality states, EPSG:32629 metric calculations, synthetic/reference tests, and versioned shared Zod contract are documented.
 - [x] **Phase 3.3–3.4.2 — Serving research and artifact parity prototype:** the five local FlatGeobuf layers passed the recorded Python parity suite. Artifact loading is not in a Vercel API.
-- [x] **Phase 3.5 — Vercel feasibility and delivery decision:** owner selected immutable, versioned GitHub Release assets. Local release preparation exists, but assets are not published and function bundle/runtime behavior is not verified.
+- [x] **Phase 3.5 — Vercel feasibility and delivery decision:** owner selected immutable, versioned GitHub Release assets. Dataset v3 is published with all eight assets and verified GitHub-reported digests.
 - [x] **Git promotion to `main`:** the owner reported `a1066cd` on `main`; the corresponding Production deployment showed Ready, but both health functions returned `FUNCTION_INVOCATION_FAILED`.
 
 ## Current release blockers
 
-- [ ] **Function packaging/runtime:** local fixes now emit built JS/declarations for `@blasa/shared` and correct the database route's import to the existing TypeScript module. Local import and app smoke checks pass, but neither Vercel function bundling nor a fresh Production deployment has verified the fix. Existing deployed 500 cause remains unconfirmed.
-- [ ] **Release asset publication:** the owner approved publication and draft release `blasa-spatial-dataset-v3` exists, but asset upload failed before an HTTP response. The draft has no assets. Publish and verify the eight prepared assets before implementing an endpoint.
+- [ ] **Function packaging/runtime:** local fixes now emit built JS/declarations for `@blasa/shared` and correct the database route's import to the existing TypeScript module. Public `/api/health` now returns HTTP 200, but the exact Vercel source commit and `/api/database-health` remain unverified.
 
 ## Next work, in order
 
-1. Build/inspect a local Vercel-compatible function bundle without pulling environment values. If clean, request owner approval to push the local runtime fix to `main` and trigger Production, then verify both health routes and review sanitized logs if either fails.
-2. Review the exact prepared GitHub Release v3 files, OSM attribution and ODbL obligations; request approval to publish the immutable release. Confirm downloaded release bytes against the prepared checksums before implementing a consumer.
+1. Confirm the intended commit is the current Production deployment and verify `/api/database-health` using the dashboard or an explicitly approved read-only check. Investigate sanitized logs if it fails.
+2. Implement the artifact loader for published dataset v3 with pinned tag/hash, checksum validation, cache, and fail-closed missing/corrupt handling. Keep it testable offline and validate bundle/runtime limits before adding the API endpoint.
 3. **Boundary and caveat policy:** retain a clearly provisional Commune de Casablanca extent unless authoritative reusable geometry, authority, identifiers, effective date, and reuse terms are verified. Never describe OSM as a complete café inventory or demand data.
 4. **Analysis API:** after runtime and published-artifact gates pass, add a Node route using the existing shared Zod single-candidate v1 contract, exact immutable artifact version, verified checksums, module-scope load cache, and stable unavailable/error states. Keep the suitability score `null`.
 5. **Compare contract/UI:** add a separate 2–3-candidate batch contract that pins a shared dataset version and one common radius/layer selection; keep mixed-radius comparisons metadata-only with an explicit warning. Then wire Explore/Evaluate/Compare without changing existing v1 semantics.

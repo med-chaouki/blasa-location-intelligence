@@ -111,11 +111,11 @@ The detailed Vercel delivery/runtime review is in [phase-3.5-vercel-artifact-del
 
 The existing v1 candidate contract is one candidate per request. Preserve it unchanged. For Compare, add a separate batch schema with 2–3 candidate IDs/coordinates, one shared radius and one layer selection. The server resolves one pinned `dataset-v3` set once for the whole batch and returns that version plus one v1-shaped result per candidate. If saved drafts have different radii, keep comparison metadata-only with an explicit warning and do not call the analysis endpoint until the user selects a common radius. Do not normalize or silently compare mixed-radius metrics.
 
-## GitHub Release v3 preparation (not published)
+## GitHub Release v3 (published)
 
-The selected delivery is a set of individual versioned release assets, avoiding a ZIP extraction dependency. Proposed tag: `blasa-spatial-dataset-v3`; this tag does not exist yet. Upload the existing `dataset-v3` `manifest.json` and five `.fgb` files alongside the prepared `ATTRIBUTION.txt` and `SHA256SUMS.txt` in [`docs/data/releases/dataset-v3`](../data/releases/dataset-v3/). The OSM attribution and license text must travel with the release. The source manifest hash is pinned below; production code must pin the same hash and exact tag.
+The selected delivery is a set of individual versioned release assets, avoiding a ZIP extraction dependency. The published tag is `blasa-spatial-dataset-v3`. It contains the `dataset-v3` `manifest.json`, five `.fgb` files, `ATTRIBUTION.txt`, and `SHA256SUMS.txt`; the OSM attribution and license text travel with the release. Production code must pin this exact tag and the source manifest hash below.
 
-Verified local SHA-256 values are recorded in the release `SHA256SUMS.txt`. The five layer files total 37,908,568 bytes; each digest matches the corresponding entry in the artifact manifest. The prepared release `manifest.json` SHA-256 is `2be19be3f065939a8aee802a760a2b002a7360c59a0dd338328fa09b698958b7`. The owner authorized publication and a GitHub draft release was created, but the asset upload endpoint failed before returning an HTTP response; the draft currently has no assets and remains unpublished.
+Verified SHA-256 values are recorded in the release `SHA256SUMS.txt`. The five layer files total 37,908,568 bytes; their GitHub-reported digests match the manifest entries. GitHub also reports matching digests for the exact manifest (`2be19be3f065939a8aee802a760a2b002a7360c59a0dd338328fa09b698958b7`) and attribution file. Release: [blasa-spatial-dataset-v3](https://github.com/med-chaouki/blasa-location-intelligence/releases/tag/blasa-spatial-dataset-v3).
 
 ### Planned loader lifecycle
 
