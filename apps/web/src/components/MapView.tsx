@@ -354,7 +354,7 @@ export default function MapView({
               </label>
             ))}
             <div className="layer-note">
-              Spatial layers await verified datasets.
+              Spatial layers are not connected; OSM candidates are not shown.
             </div>
           </div>
         )}

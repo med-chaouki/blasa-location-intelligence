@@ -1,0 +1,9 @@
+Source: OpenStreetMap contributors
+Attribution: © OpenStreetMap contributors
+Copyright and license information: https://www.openstreetmap.org/copyright
+Database license: Open Database License (ODbL) 1.0
+License text: https://opendatacommons.org/licenses/odbl/1-0/
+
+Coverage notice: Provisional OSM extraction only. Mapped features and extents
+are not an exhaustive inventory, an authoritative municipal boundary, a
+verified café/business register, or a measure of commercial demand.

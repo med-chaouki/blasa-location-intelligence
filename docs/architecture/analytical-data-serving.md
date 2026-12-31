@@ -1,8 +1,10 @@
-# Phase 3.3–3.5 — Analytical data serving architecture
+# Phase 3.3–3.6 — Analytical data serving architecture
 
 ## Decision
 
-**Do not add an analysis endpoint or select a production serving architecture yet.** Option A (offline, versioned artifacts consumed by a TypeScript API) remains the leading hypothesis. Phase 3.4.1 established that a one-layer local prototype is feasible, but the production gate still requires all-layer parity, artifact delivery, and API/runtime evaluation.
+**Current decision:** the owner selected a versioned GitHub Release asset for the Phase 3.4.2 all-layer artifact set. The release has not been published. Do not add an analysis endpoint until the Vercel function failure is diagnosed and the release assets are available and checksum-verified. Phase 3.4.2 local parity is evidence for the artifact format, not evidence that Vercel can yet serve it.
+
+The current API health failures are a separate runtime gate: both public health routes returned `FUNCTION_INVOCATION_FAILED`; Vercel runtime logs have not yet identified the cause. Artifact publication and analysis endpoint implementation remain blocked until that gate passes.
 
 The current Python CLI is the correctness reference. It does not imply that counts, buffers, or candidate results can be precomputed. Candidate coordinate, requested layers, and radius must remain dynamic. Offline work may validate/project geometries, preserve provenance, build bounding boxes/index inputs, and calculate stable quality summaries.
 
@@ -18,11 +20,11 @@ The current Python CLI is the correctness reference. It does not imply that coun
 
 ## Alternatives
 
-| Strategy                                                                                            | Latency and memory                                                                                                                              | Deployment and operations                                                                                                                                             | Data updates / correctness                                                                                                        | Assessment                                                                                                               |
-| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| A. Offline preprocessing into indexed, versioned artifacts; TypeScript API computes dynamic results | Could remove repeated parsing/projection and use bounding-box selection. Runtime memory and exact query latency are unknown until prototype.    | Fits the current Node API, but requires a reliable reader/index, artifact delivery, and deployment packaging. Current ignored files cannot simply be assumed present. | Rebuild from immutable source snapshots; include source hashes, CRS, quality counts, and schema version. Must pass Python parity. | Leading hypothesis only; not recommended for production until prototype passes. Never precompute radius-specific counts. |
-| B. TypeScript analysis over raw GeoJSONL                                                            | With current roughly 38 MB files, every cold process must load/parse data and project/index it. Repeated candidate requests need a cache/index. | Few runtime languages, but requires packaging/deploying ignored data and introducing a geometry/index dependency. Cold-start work remains substantial.                | Raw source remains canonical; duplicated TypeScript geometry semantics can diverge from Python reference.                         | Not recommended as-is.                                                                                                   |
-| C. Separately hosted Python analysis service                                                        | Can keep Shapely/PyProj and preload/cache spatial indexes; candidate computation stays dynamic. Network hop and service cold start apply.       | New service, deployment, monitoring, authentication, availability, cost, and data synchronization. Not provisioned or priced here.                                    | Rebuild/reload versioned data snapshot; Python remains the reference implementation.                                              | Technically straightforward, operationally disproportionate before traffic/latency needs are established.                |
+| Strategy                                                                                            | Latency and memory                                                                                                                              | Deployment and operations                                                                                                                              | Data updates / correctness                                                                                                                | Assessment                                                                                                |
+| --------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| A. Offline preprocessing into indexed, versioned artifacts; TypeScript API computes dynamic results | The all-layer local prototype passed parity, but production cold/warm/concurrent Vercel behavior remains unmeasured.                            | Fits the current Node API. Owner selected versioned GitHub Release assets; publication and function/runtime verification are still pending.            | Rebuild from immutable source snapshots; release checksums, CRS, quality counts and schema version; exact release version pinned by code. | Selected for the next validation gate, not yet production-ready. Never precompute radius-specific counts. |
+| B. TypeScript analysis over raw GeoJSONL                                                            | With current roughly 38 MB files, every cold process must load/parse data and project/index it. Repeated candidate requests need a cache/index. | Few runtime languages, but requires packaging/deploying ignored data and introducing a geometry/index dependency. Cold-start work remains substantial. | Raw source remains canonical; duplicated TypeScript geometry semantics can diverge from Python reference.                                 | Not recommended as-is.                                                                                    |
+| C. Separately hosted Python analysis service                                                        | Can keep Shapely/PyProj and preload/cache spatial indexes; candidate computation stays dynamic. Network hop and service cold start apply.       | New service, deployment, monitoring, authentication, availability, cost, and data synchronization. Not provisioned or priced here.                     | Rebuild/reload versioned data snapshot; Python remains the reference implementation.                                                      | Technically straightforward, operationally disproportionate before traffic/latency needs are established. |
 
 ## Vercel considerations
 
@@ -97,25 +99,52 @@ node --experimental-strip-types scripts/gis/query_spatial_flatgeobuf.ts --artifa
 node --experimental-strip-types scripts/gis/benchmark_spatial_flatgeobuf.ts .local-artifacts/phase-3.4.2/dataset-v4
 ```
 
-The local artifact set is not an endorsed production architecture. Before adding a Vercel endpoint, decide and verify an artifact delivery path, perform repeated cold/warm and concurrent-request benchmarks, establish bundle/RSS/response-size limits, and exercise missing/corrupt-version behavior through the eventual API adapter.
+The local artifact set is not yet a production service. The owner has selected GitHub Release assets, but no release is published and the current Vercel health functions fail at invocation. Before adding an analysis endpoint, repair and verify the runtime, publish the approved versioned assets, then measure cold/warm/concurrent requests and exercise missing/corrupt-version behavior through an API adapter.
 
-## Phase 3.5 result: Node function feasible, delivery blocked
+## Phase 3.5 result: Node function feasible, delivery selected but pending
 
-The detailed Vercel delivery/runtime review is in [phase-3.5-vercel-artifact-delivery.md](phase-3.5-vercel-artifact-delivery.md). It confirms that a root Node function can read included project files and that the local 37.9 MB artifact set is arithmetically below the standard 250 MB uncompressed function limit. The set remains ignored and absent from the Git deployment input, however, so this does not prove it can be delivered. No `includeFiles` setting, analysis route, object storage, Vercel build, or deployment was added. The next gate is to choose an artifact delivery source and inspect an actual local Vercel function bundle before implementation.
+The detailed Vercel delivery/runtime review is in [phase-3.5-vercel-artifact-delivery.md](phase-3.5-vercel-artifact-delivery.md). A root Node function appears plausible by local size/timing evidence, but a Vercel function bundle/runtime was not verified. GitHub Release assets are selected as the delivery source; the set is still ignored local data and no release has been published. The current commit `a1066cd` reached Production, where both health functions were observed returning `FUNCTION_INVOCATION_FAILED`. No analysis route or artifact publication has occurred.
 
 ## API contract
 
 `packages/shared/src/index.ts` defines v1 Zod schemas. Requests have bounded EPSG:4326 candidate coordinates, radius up to 5,000 m, and unique layer names. Responses carry per-layer availability, counts, exclusions, source metadata/hash, CRS, coverage note, a provisional boundary status, limitations, and `score: null`. `null` counts mean unavailable; empty count maps mean available with zero matches. Stable errors are `INVALID_REQUEST`, `ANALYSIS_UNAVAILABLE`, and `INTERNAL_ERROR`. Internal paths and stack traces are not part of the contract.
 
+The existing v1 candidate contract is one candidate per request. Preserve it unchanged. For Compare, add a separate batch schema with 2–3 candidate IDs/coordinates, one shared radius and one layer selection. The server resolves one pinned `dataset-v3` set once for the whole batch and returns that version plus one v1-shaped result per candidate. If saved drafts have different radii, keep comparison metadata-only with an explicit warning and do not call the analysis endpoint until the user selects a common radius. Do not normalize or silently compare mixed-radius metrics.
+
+## GitHub Release v3 preparation (not published)
+
+The selected delivery is a set of individual versioned release assets, avoiding a ZIP extraction dependency. Proposed tag: `blasa-spatial-dataset-v3`; this tag does not exist yet. Upload the existing `dataset-v3` `manifest.json` and five `.fgb` files alongside the prepared `ATTRIBUTION.txt` and `SHA256SUMS.txt` in [`docs/data/releases/dataset-v3`](../data/releases/dataset-v3/). The OSM attribution and license text must travel with the release. The source manifest hash is pinned below; production code must pin the same hash and exact tag.
+
+Verified local SHA-256 values are recorded in the release `SHA256SUMS.txt`. The five layer files total 37,908,568 bytes; each digest matches the corresponding entry in the artifact manifest. The prepared release `manifest.json` SHA-256 is `2be19be3f065939a8aee802a760a2b002a7360c59a0dd338328fa09b698958b7`. The release assets remain unpublished pending the owner's approval.
+
+### Planned loader lifecycle
+
+1. Keep an exact release tag, expected dataset version and manifest SHA-256 in server code; never accept tag, URL or path from a request and never fetch a mutable `latest` alias.
+2. On first request in a function instance, fetch the small manifest first, enforce a byte limit and timeout, verify its pinned SHA-256, schema version `2`, dataset version `dataset-v3`, EPSG:32629 and the exact five expected layer names/files.
+3. Download only those fixed asset names into a newly created private per-instance `/tmp` directory. Check each file's declared size and SHA-256 before passing the directory to `SpatialFlatGeobufSet.load`. That loader rechecks manifest structure, geometry metadata and every artifact checksum.
+4. Cache one `Promise<SpatialFlatGeobufSet>` in module scope so concurrent cold requests share one load. Keep the instance bound to the pinned release for its lifetime; no silent fallback or automatic alternate-version fetch.
+5. Missing asset, timeout, manifest mismatch, size/hash mismatch or unsupported version returns stable `ANALYSIS_UNAVAILABLE` (HTTP 503). Never turn load failure into zero matches. A valid available layer with zero exact matches remains an available empty result.
+6. Keep only the loaded set in memory after verification and remove temporary downloaded files in `finally`. Logs contain stage and safe error code/category only, not release URLs with tokens, absolute paths, or raw errors.
+
+### Files to change before endpoint wiring
+
+- `packages/shared/package.json`, `packages/shared/tsconfig.json`, and root `package.json`: emit/consume built JS and types for the shared contract. (The current local runtime repair work is being made separately from endpoint wiring.)
+- New `server/spatial-artifacts.ts` and `server/spatial-artifacts.test.ts`: pinned release downloader, checksum/version validation, per-instance cache, and mocked missing/corrupt/timeout tests.
+- `packages/shared/src/index.ts` and `packages/shared/src/index.test.ts`: add the independent batch Compare request/response schemas while retaining candidate analysis v1 unchanged.
+- New `api/analysis.ts`, `api/analysis/compare.ts`, and their offline route tests: strict request parsing, one dataset version per call/batch, stable errors, and no arbitrary path input.
+- `apps/web/src/App.tsx`, `apps/web/src/components/Screens.tsx`, and app tests: wire Explore/Evaluate/Compare states; mixed-radius Compare remains metadata-only until a shared radius is explicitly selected.
+- `docs/gis-methodology/phase-3-spatial-analysis.md` and this document: record the shipped version, formulas, API fields and actual runtime measurements after verification.
+
+No analysis endpoint has been implemented by this design update.
+
 ## Migration from the current CLI
 
-1. Keep GeoJSONL and PBF as immutable source of truth.
-2. Keep prototype geometry packages development-only until the production serving choice passes review.
-3. Extend parity to education, office/commercial, and transport; validate road clipping separately against Shapely.
-4. Define empty/missing/corrupt artifact semantics and generate all layer manifests without conflating absent data with zero matches.
-5. Benchmark repeated cold/warm runs and 1–3 concurrent candidates, then decide whether artifact delivery and caching fit Vercel.
-6. Add an API route only after versioned artifact delivery, cache lifecycle, response size, and failure semantics are tested.
-7. If all-layer parity fails or artifact packaging remains impractical, retain the CLI and evaluate Python Vercel runtime or a separately hosted Python service as a new architecture decision.
+1. Keep GeoJSONL and PBF as immutable source of truth; do not edit the reviewed `dataset-v3` files.
+2. Resolve the current shared-package/server import problem and verify actual Vercel function bundling locally without pulling environment secrets.
+3. Review and approve the prepared GitHub Release asset contents, attribution, tag and checksum list; publish only after explicit approval.
+4. Implement and test the release loader without an endpoint, then test cold/warm/multiple/concurrent artifact loads and corrupt/missing assets.
+5. Add the single-candidate and same-version batch Compare API only after the loader and production function runtime pass their gates.
+6. If Vercel artifact fetch latency or function limits fail measured targets, reopen the architecture choice; do not silently switch providers or add cloud spend.
 
 ## Security and failure behavior
 

@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { databaseHealthResponseSchema } from '@blasa/shared';
-import { getPostgisAvailability } from '../server/database.js';
+import { getPostgisAvailability } from '../server/database.ts';
 
 export default async function handler(
   req: IncomingMessage,

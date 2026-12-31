@@ -42,19 +42,23 @@ export function ExplorePanel({
     <aside className="detail-panel">
       <div className="detail-scroll">
         <div className="eyebrow">
-          <MapPin size={14} /> Selected area
+          <MapPin size={14} /> Selected location
         </div>
         <div className="detail-title">
           <h2>{place}</h2>
           <span className="chip">Casablanca</span>
         </div>
         <p className="muted small">
-          Selected neighborhood · approximate center. Panning and reset change
-          the view only.
+          Approximate place center. Panning and reset change the view only.
         </p>
         <button className="text-button" onClick={onCenter}>
-          Center selected neighborhood
+          Center on place
         </button>
+        <Notice>
+          <strong>Provisional study boundary.</strong> No authoritative Commune
+          de Casablanca geometry has been verified. Place names are approximate
+          navigation centers, not official neighborhood polygons.
+        </Notice>
         <div className="tabs" role="tablist" aria-label="Area details">
           {tabs.map((item, index) => (
             <button
@@ -284,7 +288,8 @@ export function EvaluatePanel({
         <Info size={16} />
         <div>
           Analysis is not available until verified datasets and methods are
-          ready. You can save this candidate locally.
+          ready. The Casablanca study boundary is provisional, and place names
+          are approximate centers. You can save this candidate locally.
         </div>
       </div>
       <button
@@ -349,15 +354,23 @@ export function WorkspaceScreen({
           limitations.
         </p>
         <Notice>
-          <strong>Data readiness.</strong> No verified café or
-          points-of-interest datasets are connected. No opportunity score is
-          calculated.
+          <strong>Data readiness.</strong> Local OSM candidate layers have been
+          prepared, but no analysis layers are connected to the app. Their
+          coverage is incomplete; they are not a verified business register or a
+          measure of demand. No opportunity score is calculated.
         </Notice>
         <h2>Decision support</h2>
         <p>
           BLASA is designed to help compare candidate locations using consistent
           spatial methods. Indicators describe mapped conditions and cannot
           predict business success.
+        </p>
+        <h2>Study area</h2>
+        <p>
+          The intended study area is the Commune de Casablanca, but its boundary
+          remains provisional because no authoritative reusable geometry has
+          been verified. Map place names indicate approximate navigation
+          centers, not official administrative polygons.
         </p>
         <h2>Planned indicators</h2>
         <div className="method-list">
@@ -392,26 +405,53 @@ export function WorkspaceScreen({
             <strong>Status</strong>
           </div>
           {[
-            'Geographic basemap · OpenFreeMap / OpenStreetMap',
-            'Café register',
-            'Points of interest',
-            'Transit stops',
-            'Population',
-            'Administrative boundaries',
-          ].map((name, index) => (
+            {
+              name: 'Geographic basemap · OpenFreeMap / OpenStreetMap',
+              status: 'Connected',
+            },
+            {
+              name: 'OpenStreetMap café candidates',
+              status: 'Prepared offline',
+            },
+            {
+              name: 'OpenStreetMap points of interest',
+              status: 'Prepared offline',
+            },
+            {
+              name: 'OpenStreetMap public transport candidates',
+              status: 'Prepared offline',
+            },
+            { name: 'Population', status: 'Not sourced' },
+            {
+              name: 'Authoritative administrative boundaries',
+              status: 'Unverified',
+            },
+          ].map(({ name, status }) => (
             <div key={name}>
               <span>{name}</span>
-              <span className="chip">
-                {index === 0 ? 'Connected' : 'Planned'}
-              </span>
+              <span className="chip">{status}</span>
             </div>
           ))}
         </div>
+        <p className="muted small">
+          OSM-derived data: © OpenStreetMap contributors · Open Database License
+          (ODbL) 1.0. See{' '}
+          <a
+            href="https://www.openstreetmap.org/copyright"
+            target="_blank"
+            rel="noreferrer"
+          >
+            OpenStreetMap copyright and license information
+          </a>
+          .
+        </p>
         <h2>Limitations</h2>
         <p>
-          Map coverage varies. Future indicators must document their source,
-          date, geographic coverage, units and method version. Candidate radii
-          are geometric buffers and do not represent walking routes.
+          OSM features are mapped representations and may be incomplete or
+          duplicated; they are not verified business totals or demand. Future
+          indicators must document their source, date, geographic coverage,
+          units and method version. Candidate radii are geometric buffers and do
+          not represent walking routes.
         </p>
       </article>
     );

@@ -1,37 +1,43 @@
 # BLASA project status
 
-## Current baseline
+## Current state
 
-Repository branch: `phase-2`. The project is a pnpm workspace with a React/TypeScript/Vite web app, Vercel API functions, shared package, GIS scripts, PostGIS migration/validation assets, and documentation. `pnpm dev:vercel` remains the development entry point.
+- The local branch is `phase-2`. Commit `a1066cd` was reported by the owner as deployed to Production, but both public health routes returned Vercel `500 FUNCTION_INVOCATION_FAILED`.
+- The deployed public `/api/health` and `/api/database-health` both returned Vercel `500 FUNCTION_INVOCATION_FAILED`. These are runtime failures, not the expected JSON health responses. The deployment-specific URL is protected by Vercel Authentication. No underlying runtime stack/error line has been supplied, so the production cause is unconfirmed.
+- Local packaging remediation now builds `@blasa/shared` to `packages/shared/dist` and exports built JavaScript/declarations. Root scripts build shared first. `api/database-health.ts` now imports the actual `server/database.ts` source using the explicit `.ts` extension supported by the project compiler/bundler setup. This removes the identified local resolution mismatches; it does not yet prove Vercel runtime resolution or explain the deployed 500.
+- Local import smoke checks passed for built `@blasa/shared`, `/api/health`, and the database route/module import without invoking a database connection. A local Vercel function bundle/runtime has not yet been verified.
+- The owner selected Option A, immutable versioned GitHub Release assets. Local `dataset-v3` release notes, attribution, manifest, and checksums are prepared under `docs/data/releases/dataset-v3/`; no GitHub Release has been published. Manifest and five artifact hashes match the locally available ignored dataset-v3 outputs. The five FGBs total 37,908,568 bytes.
+- The shared analysis request schema remains single-candidate v1; response retains data availability semantics and `score: null`. A same-version batch Compare contract is designed in the serving document; no API route has been added.
+- The five-layer FlatGeobuf prototype remains generated local data and is not served by the app. Release source is selected, but publication and endpoint work remain gated.
+- The intended Commune de Casablanca boundary remains provisional. Current place labels are approximate map centers, not official neighborhood polygons. OSM records are not a complete café register or demand measure.
+- The PostGIS migration and rollback-only lineage fixture are reviewed files. No successful server-side migration execution or OSM ingestion is established by this status.
 
-Existing user worktree changes are present in the migration and Phase 2 documentation, with untracked validation, database scripts, and documentation. Git reports access denied for three root-level temporary directories (`tmpajde6h3a`, `tmpi4kur_c3`, `tmpnd6lrg4k`). Preserve all of these; do not stage broadly or alter the directories.
+## Checks in the latest local review
 
-## Reported or documented as implemented
+- Root TypeScript no-emit check: passed after the shared-package build configuration change.
+- Web TypeScript project build: passed.
+- Vite production build: passed; MapView chunk warning remains at about 1.01 MB minified / 269 KB gzip.
+- Node import/handler smoke check: passed for built shared JS, `/api/health` (200 expected response), and database route/module import only; the DB handler was not invoked.
+- Offline Node tests: **20 passed, 0 failed** across app stabilization, shared contracts, and spatial artifact modules. Targeted ESLint passed for the changed API/UI files. Vite production build and root/web TypeScript checks passed.
+- Prettier check passed for changed source and Markdown files; it flagged the copied release manifest, which is being normalized as part of this final check. `git diff --check` was clean; Git printed line-ending normalization notices.
+- `pnpm` remains blocked before project execution by an access-denied global store lock, so equivalent directly installed Node tool commands were used. Full repo ESLint scan is blocked by inaccessible ignored artifact directories. The 47-test GIS suite result is previously recorded and was not rerun in this packaging/UI pass.
+- The current Vite build did not validate Vercel function packaging or runtime behavior. Production root cause remains unconfirmed pending sanitized Vercel runtime logs or a verified Vercel-compatible local function bundle.
+- The map layer control disables spatial toggles because no layer data is passed. Explore and Methodology screens now explicitly say that the commune boundary is provisional, named places are approximate centers, local OSM candidate layers are not connected, and OSM is not a business register or demand measure.
+- `docs/gis-methodology/DATA_STRATEGY.md` no longer repeats the Phase 0 claim that no real café data exists; it now distinguishes local OSM candidates from app-served/verified business data and records the delivery gate.
 
-- Five product screens, MapLibre, themes, responsive navigation, and local saved drafts (Phase 1 records).
-- GIS acquisition, validation, and output-safety workflow (Phase 2/2.5 records).
-- PostGIS staging migration and rollback-only lineage fixture, pending explicitly approved isolated execution.
-- Read-only Neon validator and offline tests. A live preflight success was supplied by the operator; this report does not independently establish branch metadata or repeat that connection.
+## Ordered blockers and gates
 
-## Baseline limitations
+1. Verify the repaired function packaging in a local Vercel-compatible bundle/runtime and, after owner approval to push/deploy, check both routes in Production. The shared export and server import mismatches are fixed locally, but the production cause is not yet confirmed.
+2. Review the prepared GitHub Release v3 assets, checksum list, OSM attribution, and ODbL terms. Publish only after explicit owner approval; no endpoint until the exact immutable release assets are available and verified.
+3. Keep the boundary provisional unless authoritative reusable commune geometry and its effective date, authority, license, and identifiers are verified.
+4. After runtime and artifact publication gates pass, add the artifact loader and batch Compare schemas/routes using the existing single-candidate Zod v1 contract unchanged. Keep `score: null`, preserve data gaps, and do not turn unavailable sources into zero.
+5. Validate end-to-end behavior, accessibility, cold/warm/concurrent function behavior, and missing/corrupt artifacts. Database migration and ingestion remain separate explicit approvals.
 
-- Repository enumeration via `rg` was blocked by a local Windows pipe permission error; no inaccessible temporary directory was opened.
-- No complete baseline test/build matrix has been run in this discovery step.
-- Raw PBF and processed-file checksums/counts have not been independently reconciled in this session.
-- Neon branch metadata, live role state, and server-side migration behavior are not independently verified.
+## Approval boundaries
 
-## Approval gates
-
-- Never execute migration/DDL/DML or ingest data into Neon without separate explicit approval naming the exact operation and validation target.
-- No production changes, secret inspection, or secret output.
-- No staging or commit without separate approval. Preserve unrelated work.
-
-## Prioritized next work
-
-1. Reconcile local GIS manifest and actual source files without overwriting them.
-2. Audit Phase 2.5 writer coverage and run offline GIS tests.
-3. Run application baseline checks and fix safe regressions.
-4. Resolve database branch/role evidence with read-only operator metadata, then prepare a separate migration proposal. Do not execute it.
+- No Neon SQL, migration, DDL/DML, OSM ingestion, production environment change, artifact publication, paid/cloud storage provisioning, or deployment operation without explicit, operation-specific approval.
+- Never inspect or print environment secrets. Keep server-only values outside browser bundles.
+- Preserve inaccessible temporary directories; do not change permissions or stage them.
 
 ## Data and GIS verification update
 
