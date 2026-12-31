@@ -120,14 +120,15 @@ LANGUAGE plpgsql
 AS $$
 DECLARE
   source_geom geometry;
+  linked_source_feature_key text;
 BEGIN
   IF NEW.osm_feature_id IS NULL THEN
     -- Non-OSM source geometry is stored directly in this registry row.
     RETURN NEW;
   END IF;
 
-  SELECT feature.geom
-    INTO source_geom
+  SELECT feature.geom, feature.osm_type || '/' || feature.osm_id::text
+    INTO source_geom, linked_source_feature_key
     FROM blasa_gis.osm_feature AS feature
    WHERE feature.osm_feature_id = NEW.osm_feature_id
      AND feature.source_snapshot_id = NEW.source_snapshot_id
@@ -135,6 +136,10 @@ BEGIN
 
   IF source_geom IS NULL THEN
     RAISE EXCEPTION 'linked OSM boundary feature has no geometry'
+      USING ERRCODE = '23514';
+  END IF;
+  IF NEW.source_feature_key IS DISTINCT FROM linked_source_feature_key THEN
+    RAISE EXCEPTION 'boundary source feature key must match the linked OSM primitive identity'
       USING ERRCODE = '23514';
   END IF;
   IF ST_GeometryType(source_geom) NOT IN ('ST_Polygon', 'ST_MultiPolygon') THEN
@@ -190,14 +195,14 @@ CREATE TABLE blasa_gis.boundary_candidate (
 );
 
 CREATE TRIGGER boundary_candidate_geometry_matches_osm
-BEFORE INSERT OR UPDATE OF osm_feature_id, osm_layer_name, source_snapshot_id, geom
+BEFORE INSERT OR UPDATE OF osm_feature_id, osm_layer_name, source_snapshot_id, source_feature_key, geom
 ON blasa_gis.boundary_candidate
 FOR EACH ROW EXECUTE FUNCTION blasa_gis.enforce_boundary_candidate_geometry();
 
 COMMENT ON TABLE blasa_gis.boundary_candidate IS
   'Candidate administrative polygons. This migration permits provisional or rejected status only; official verification needs a future reviewed migration.';
 COMMENT ON COLUMN blasa_gis.boundary_candidate.source_feature_key IS
-  'Stable key within source snapshot, such as relation/4072985; not an official administrative identifier.';
+  'Stable key within source snapshot; for linked OSM rows it must equal osm_type/osm_id (for example relation/4072985); for unlinked external sources it is source-native. It is not an official administrative identifier.';
 COMMENT ON COLUMN blasa_gis.boundary_candidate.geom IS
   'Valid, non-empty WGS 84 MultiPolygon. For linked OSM rows, must equal ST_Multi(osm_feature.geom); never overwrites source geometry.';
 COMMENT ON COLUMN blasa_gis.boundary_candidate.authority_status IS

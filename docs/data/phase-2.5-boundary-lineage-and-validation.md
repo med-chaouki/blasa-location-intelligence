@@ -15,9 +15,11 @@ The current boundary source layer preserves OSM IDs, primitive types, tags, rela
 - a valid OSM primitive identity and source checksum matching the manifest;
 - for a linked OSM candidate, exact source-snapshot and feature identity, `layer_name = 'boundaries'`, and registry geometry equal to `ST_Multi(osm_feature.geom)`.
 
+For a linked OSM candidate, `source_feature_key` must also exactly equal the linked row's `<osm_type>/<osm_id>` key (for example, `relation/4072985`). The migration enforces this in the existing boundary validation trigger, alongside the source lookup and geometry checks. A composite foreign key would need a duplicated derived key and another unique key on `osm_feature`; reusing the existing trigger avoids that redundant stored value and index while checking lineage and geometry against the same referenced row. The check applies on insert and when the linked feature, snapshot, layer, key, or geometry changes. An unlinked external candidate keeps a source-native key and is not forced into the OSM key format.
+
 The EPSG:4326 database typmod checks SRID and geometry type for stored geometries. Range checks on GeoJSON are a sanity check, not proof of the producer’s source CRS. A range-valid file can still have been mislabeled or transformed incorrectly. Preserve the original OSM geometry in `osm_feature`; normalize only the separate registry geometry. Do not repair invalid source geometry in place. Route it to review.
 
-The GIS inspection now records per-feature geometry type, emptiness/validity, coordinate-range eligibility, OSM identity and source-checksum match. The Phase 2.3 area script now refuses a boundary geometry that fails registry eligibility. The migration checks non-empty, valid MultiPolygon geometry in EPSG:4326 and checks linked source validity and `ST_Equals`. These checks remain static/local until separately approved database validation.
+The GIS inspection now records per-feature geometry type, emptiness/validity, coordinate-range eligibility, OSM identity and source-checksum match. The Phase 2.3 area script now refuses a boundary geometry that fails registry eligibility. The migration checks non-empty, valid MultiPolygon geometry in EPSG:4326, linked source identity, linked source validity, and `ST_Equals`. These checks remain static/local until separately approved database validation.
 
 ## Future external official boundary registration
 

@@ -31,7 +31,7 @@ On the exact migration file, record a SHA-256 and review the full file. Before a
 2. Verify a direct, non-pooled connection targets that branch and database `neondb`.
 3. Verify `current_database() = 'neondb'` and PostGIS availability/enabled status.
 4. Confirm `blasa_gis` and all three target tables are absent. If any exist, stop; do not rerun this migration.
-5. Confirm the migration checksum equals the approved checksum for the exact SQL being reviewed at that time.
+5. Confirm the migration checksum equals the latest independently reviewed checksum for the exact SQL being executed. The checksum recorded in the Phase 2.5 remediation report is historical and is superseded by the Phase 2.6.2.1 lineage update; use that update's checksum only after it receives independent review.
 6. Confirm no production connection is present in the migration process. Never fall back to `DATABASE_URL`.
 
 ## One-time migration procedure
@@ -50,12 +50,13 @@ Use read-only catalog and SQL checks to verify:
 - B-tree indexes, GIN JSONB tag index and GiST geometry indexes exist and are valid.
 - Append-only row and truncate triggers exist and are enabled as `ALWAYS` on `source_snapshot` and `osm_feature`.
 - Boundary geometry trigger exists and is enabled.
+- Linked boundary candidates have `source_feature_key = osm_type || '/' || osm_id` for their referenced boundary feature; unlinked external candidates retain source-native keys.
 - Source geometry is heterogeneous `geometry(Geometry,4326)` and boundary registry geometry is `geometry(MultiPolygon,4326)`.
 - Runtime and ingestion roles do not own these tables and do not have destructive privileges.
 
 ## Controlled behavior tests and rollback
 
-Only after branch and schema identity are verified, use temporary test records in explicit transactions. Test valid and invalid 64-character lowercase SHA-256 values; duplicate snapshot key/hash rejection; same OSM identity across permitted layer/category/snapshot combinations; null and heterogeneous source geometries; rejection of a non-`boundaries` feature reference; rejection of empty, invalid, non-polygon and mismatched boundary geometry; acceptance of a valid Polygon normalized with `ST_Multi`; equality enforcement against linked source geometry; and `UPDATE`, `DELETE` and `TRUNCATE` rejection on historical tables.
+Only after branch and schema identity are verified, use temporary test records in explicit transactions. Test valid and invalid 64-character lowercase SHA-256 values; duplicate snapshot key/hash rejection; same OSM identity across permitted layer/category/snapshot combinations; null and heterogeneous source geometries; rejection of a non-`boundaries` feature reference; rejection of a mismatched linked source key or snapshot; acceptance of an unlinked external key; rejection of empty, invalid, non-polygon and mismatched boundary geometry; acceptance of a valid Polygon normalized with `ST_Multi`; equality enforcement against linked source geometry; and `UPDATE`, `DELETE` and `TRUNCATE` rejection on historical tables. `db/validation/0001_boundary_lineage.sql` is a rollback-only fixture for the new lineage and geometry cases; it is a validation artifact and has not been server-executed.
 
 Roll back every test transaction. Then verify table row counts remain zero and that only the intended schema objects exist. Do not use `ON CONFLICT DO UPDATE` in validation.
 

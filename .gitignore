@@ -13,6 +13,7 @@ dist/
 __pycache__/
 .venv/
 .pytest_cache/
+.local-artifacts/
 data/raw/*
 data/processed/*
 # Keep source snapshots and derived GIS layers outside Git.

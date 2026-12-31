@@ -10,6 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit && pnpm --filter @blasa/web typecheck",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test apps/web/tests/stabilization.test.ts",
+    "test:spatial-prototype": "node --experimental-strip-types --test scripts/gis/cafe_flatgeobuf.test.ts scripts/gis/spatial_flatgeobuf.test.ts",
+    "benchmark:spatial-prototype": "node --experimental-strip-types scripts/gis/benchmark_spatial_flatgeobuf.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "dev:vercel": "node --env-file-if-exists=.env --env-file-if-exists=.env.local --env-file-if-exists=api/.env.local ./node_modules/vercel/dist/vc.js dev"
@@ -26,7 +28,10 @@
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",
     "eslint": "^9.39.5",
+    "flatgeobuf": "4.8.0",
+    "jsts": "2.12.1",
     "prettier": "^3.10.3",
+    "proj4": "2.23.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.78.0",
     "vercel": "^41.7.8"

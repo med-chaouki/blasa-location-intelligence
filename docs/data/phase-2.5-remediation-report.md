@@ -48,7 +48,7 @@ The original PBF, source manifest, Phase 2.1 processed layers, Phase 2.2 review 
 - Existing Phase 2.3 tests read the preserved boundary artifacts and passed.
 - No real extraction, QA report writer or migration was run. This avoids rewriting existing artifacts and is not evidence of PostgreSQL/PostGIS server-side parsing.
 - The new migration SQL received static inspection only. Its execution is reserved for a separately approved isolated Phase 2.6 after owner credential rotation.
-- Current post-remediation migration SHA-256: `340777238D6C331B732A0C1C0667623C30AD1AF710F6D564AE9087C98D746605`. Phase 2.6 must independently recalculate and review this exact checksum before execution.
+- Historical Phase 2.5 post-remediation migration SHA-256 (superseded): `340777238D6C331B732A0C1C0667623C30AD1AF710F6D564AE9087C98D746605`. This records the file version reviewed at that phase and is no longer the current migration checksum. Phase 2.6.2.1's lineage remediation superseded it; the current migration SHA-256 is `A6A112B6BE95F05A6D269037045BB1F2C9EE8CA54C3A76CEEBC6119FF555B02D`. Any future execution approval must independently verify the checksum of the exact migration file being approved.
 
 ## Remaining risks
 
