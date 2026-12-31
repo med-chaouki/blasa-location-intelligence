@@ -1,6 +1,6 @@
 # BLASA spatial artifact release preparation — dataset-v3
 
-This directory prepares files for a future GitHub Release. **No GitHub Release has been published.** Publishing remains behind the owner's explicit approval.
+This directory contains the prepared files for the GitHub Release. The owner authorized publication and a draft release was created, but GitHub asset uploads failed before an HTTP response. **No assets have been uploaded and the release remains unpublished.**
 
 ## Proposed release
 

@@ -115,7 +115,7 @@ The existing v1 candidate contract is one candidate per request. Preserve it unc
 
 The selected delivery is a set of individual versioned release assets, avoiding a ZIP extraction dependency. Proposed tag: `blasa-spatial-dataset-v3`; this tag does not exist yet. Upload the existing `dataset-v3` `manifest.json` and five `.fgb` files alongside the prepared `ATTRIBUTION.txt` and `SHA256SUMS.txt` in [`docs/data/releases/dataset-v3`](../data/releases/dataset-v3/). The OSM attribution and license text must travel with the release. The source manifest hash is pinned below; production code must pin the same hash and exact tag.
 
-Verified local SHA-256 values are recorded in the release `SHA256SUMS.txt`. The five layer files total 37,908,568 bytes; each digest matches the corresponding entry in the artifact manifest. The prepared release `manifest.json` SHA-256 is `2be19be3f065939a8aee802a760a2b002a7360c59a0dd338328fa09b698958b7`. The release assets remain unpublished pending the owner's approval.
+Verified local SHA-256 values are recorded in the release `SHA256SUMS.txt`. The five layer files total 37,908,568 bytes; each digest matches the corresponding entry in the artifact manifest. The prepared release `manifest.json` SHA-256 is `2be19be3f065939a8aee802a760a2b002a7360c59a0dd338328fa09b698958b7`. The owner authorized publication and a GitHub draft release was created, but the asset upload endpoint failed before returning an HTTP response; the draft currently has no assets and remains unpublished.
 
 ### Planned loader lifecycle
 

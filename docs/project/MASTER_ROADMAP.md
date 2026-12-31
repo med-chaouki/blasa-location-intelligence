@@ -15,7 +15,7 @@ This roadmap distinguishes completed local work from production and data gates t
 ## Current release blockers
 
 - [ ] **Function packaging/runtime:** local fixes now emit built JS/declarations for `@blasa/shared` and correct the database route's import to the existing TypeScript module. Local import and app smoke checks pass, but neither Vercel function bundling nor a fresh Production deployment has verified the fix. Existing deployed 500 cause remains unconfirmed.
-- [ ] **Release asset publication:** `dataset-v3` manifest, checksums, release notes, and OSM attribution are prepared locally. Owner approval is still required to publish the GitHub Release; no endpoint depends on an unpublished artifact.
+- [ ] **Release asset publication:** the owner approved publication and draft release `blasa-spatial-dataset-v3` exists, but asset upload failed before an HTTP response. The draft has no assets. Publish and verify the eight prepared assets before implementing an endpoint.
 
 ## Next work, in order
 
